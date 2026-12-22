@@ -1,3 +1,4 @@
+import { formatTimestamp } from '@/utils/format-timestamp';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
 import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -113,7 +114,7 @@ export default function ContactTicketDetailScreen() {
         {visible.loading && !ticket && <ActivityIndicator accessibilityLabel="Loading ticket" color="#146c73" size="large" />}
         {!!visible.error && <View style={styles.errorBox}><Text accessibilityRole="alert" style={styles.error}>{ticket ? 'Could not refresh. Showing the last loaded details.' : visible.error}</Text><AppButton label="Retry" onPress={load} disabled={visible.loading} /><AppButton label="Back to tickets" secondary onPress={backToList} /></View>}
         {ticket && <><View style={styles.card}>
-          <Row label="Reference" value={ticket.referenceCode || `Ticket #${ticket.id}`} /><Row label="Subject" value={ticket.subject} /><Row label="Status" value={ticketStatusLabel(ticket.status)} /><Row label="Sender" value={ticket.name} /><Row label="Email" value={ticket.email} /><Row label="Submitted" value={ticket.submittedAt} /><Row label="Message" value={ticket.message} /><Row label="Internal note" value={ticket.resolutionNote} /><Row label="Assigned to" value={ticket.assignedEmail} />
+          <Row label="Reference" value={ticket.referenceCode || `Ticket #${ticket.id}`} /><Row label="Subject" value={ticket.subject} /><Row label="Status" value={ticketStatusLabel(ticket.status)} /><Row label="Sender" value={ticket.name} /><Row label="Email" value={ticket.email} /><Row label="Submitted" value={formatTimestamp(ticket.submittedAt)} /><Row label="Message" value={ticket.message} /><Row label="Internal note" value={ticket.resolutionNote} /><Row label="Assigned to" value={ticket.assignedEmail} />
         </View>
           {!!notice && <Text accessibilityLiveRegion="polite" style={styles.notice}>{notice}</Text>}
           {(phase === 'submitting' || phase === 'checking') && <ActivityIndicator accessibilityLabel={phase === 'submitting' ? 'Updating ticket' : 'Checking ticket status'} color="#146c73" />}

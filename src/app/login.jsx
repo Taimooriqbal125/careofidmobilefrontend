@@ -1,3 +1,4 @@
+import { PasswordInput } from '@/components/PasswordInput';
 import { useEffect, useRef, useState } from 'react';
 import { Link, Redirect, router, useNavigation } from 'expo-router';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -90,9 +91,9 @@ export default function LoginScreen() {
           {passwordChanged && <Text accessibilityLiveRegion="polite" style={styles.description}>Your password was changed. Sign in with your new password.</Text>}
           <View style={styles.form}>
             <Text style={styles.label}>Email address</Text>
-            <TextInput accessibilityLabel="Email address" autoCapitalize="none" autoCorrect={false} autoComplete="email" editable={!pending} keyboardType="email-address" onChangeText={(value) => { setEmail(value); setError(''); }} style={styles.input} value={email} />
+            <TextInput placeholderTextColor="#5a6e6b" placeholder="you@example.com" accessibilityLabel="Email address" autoCapitalize="none" autoCorrect={false} autoComplete="email" editable={!pending} keyboardType="email-address" onChangeText={(value) => { setEmail(value); setError(''); }} style={styles.input} value={email} />
             <Text style={styles.label}>Password</Text>
-            <TextInput accessibilityLabel="Password" autoCapitalize="none" autoCorrect={false} autoComplete="current-password" editable={!pending} onChangeText={(value) => { setPassword(value); setError(''); }} onSubmitEditing={submit} secureTextEntry style={styles.input} value={password} />
+            <PasswordInput placeholderTextColor="#5a6e6b" placeholder="Enter your password" accessibilityLabel="Password" autoCapitalize="none" autoCorrect={false} autoComplete="current-password" editable={!pending} onChangeText={(value) => { setPassword(value); setError(''); }} onSubmitEditing={submit} style={styles.input} value={password} />
             {!!error && <Text accessibilityRole="alert" style={styles.error}>{error}</Text>}
             <AppButton label={pending ? 'Signing in...' : 'Sign in'} onPress={submit} disabled={pending} />
             {!pending && <Link href="/forgot-password" style={styles.link}>Forgot password?</Link>}

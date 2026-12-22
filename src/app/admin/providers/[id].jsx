@@ -1,5 +1,7 @@
+import { PasswordInput } from '@/components/PasswordInput';
+import { formatTimestamp } from '@/utils/format-timestamp';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSelector } from 'react-redux';
@@ -32,6 +34,7 @@ export default function ProviderDetailScreen() {
   const [decisionOwner, setDecisionOwner] = useState(null);
   const [reason, setReason] = useState('');
   const [password, setPassword] = useState('');
+  const [sample, setSample] = useState('');
   const [decisionError, setDecisionError] = useState('');
   const [phase, setPhase] = useState('idle');
   const [notice, setNotice] = useState('');
@@ -65,6 +68,8 @@ export default function ProviderDetailScreen() {
     return () => { current = false; active.current = false; sequence.current += 1; pending.current = null; };
   }, [owner, load]);
 
+  useFocusEffect(useCallback(() => { let current = true; Promise.resolve().then(() => { if (current && active.current && phase === 'idle') load(); }); return () => { current = false; }; }, [load, phase]));
+
   const visible = owner && result.owner === owner ? result : { provider: null, error: '', loading: !!owner };
   const provider = visible.provider;
   const canWrite = ['admin', 'superadmin'].includes(session.admin?.role);
@@ -73,7 +78,7 @@ export default function ProviderDetailScreen() {
     if (decisionPending.current) return;
     setDecision(''); setDecisionOwner(null); setReason(''); setPassword(''); setDecisionError('');
   }
-  function openConfirmation(status) { setDecisionOwner(owner); setReason(''); setPassword(''); setDecisionError(''); setDecision(status); }
+  function openConfirmation(status) { setDecisionOwner(owner); setReason(''); setPassword(''); setSample(''); setDecisionError(''); setDecision(status); }
   async function checkStatus(message) {
     setPhase('checking');
     try {
@@ -99,7 +104,7 @@ export default function ProviderDetailScreen() {
     sequence.current += 1; pending.current = null;
     setPhase('submitting'); setDecisionError(''); setNotice('');
     try {
-      const updated = await updateProviderModeration(provider.id, decision, trimmedReason, password);
+      const updated = await updateProviderModeration(provider.id, decision, trimmedReason, password, sample.trim());
       if (generation !== getAdminGeneration()) return;
       markCoidQueuesChanged();
       if (!active.current) return;
@@ -133,13 +138,13 @@ export default function ProviderDetailScreen() {
       {visible.loading && !provider && <ActivityIndicator accessibilityLabel="Loading provider" color="#146c73" size="large" />}
       {!!visible.error && <View style={styles.errorBox}><Text accessibilityRole="alert" style={styles.error}>{provider ? 'Could not refresh. Showing the last loaded details.' : visible.error}</Text><AppButton label="Retry" onPress={load} disabled={visible.loading} /><AppButton label="Back to providers" secondary onPress={backToList} /></View>}
       {provider && <View style={styles.card}>
-        <Row label="Name" value={provider.displayName} /><Row label="Provider key" value={provider.slug} /><Row label="Moderation status" value={provider.moderationStatus} /><Row label="Origin" value={provider.provenance} /><Row label="Input type" value={provider.inputKind} /><Row label="URL template" value={provider.urlTemplate} /><Row label="Reviewed at" value={provider.reviewedAt} />
+        <Row label="Name" value={provider.displayName} /><Row label="Provider key" value={provider.slug} /><Row label="Moderation status" value={provider.moderationStatus} /><Row label="Origin" value={provider.provenance} /><Row label="Input type" value={provider.inputKind} /><Row label="URL template" value={provider.urlTemplate} /><Row label="Reviewed at" value={formatTimestamp(provider.reviewedAt)} />
       </View>}
       {provider && <>
         {!!notice && <Text accessibilityLiveRegion="polite" style={styles.notice}>{notice}</Text>}
         {(phase === 'submitting' || phase === 'checking') && <ActivityIndicator accessibilityLabel={phase === 'submitting' ? 'Saving provider' : 'Checking provider status'} color="#146c73" />}
         {phase === 'unknown' && <><AppButton label="Check status" onPress={retryStatus} /><AppButton label="Back to providers" secondary onPress={backToList} /></>}
-        {canWrite && phase === 'idle' && !visible.loading && <><Text style={styles.section}>Review decision</Text>{states.filter((status) => status !== provider.moderationStatus).map((status) => <AppButton key={status} label={`Change status to ${status}`} secondary onPress={() => openConfirmation(status)} />)}</>}
+        {canWrite && phase === 'idle' && !visible.loading && <><AppButton label="Edit provider details" onPress={() => router.push({ pathname: '/admin/providers/edit/[id]', params: { id: String(id) } })} /><Text style={styles.section}>Review decision</Text>{states.filter((status) => status !== provider.moderationStatus).map((status) => <AppButton key={status} label={`Change status to ${status}`} secondary onPress={() => openConfirmation(status)} />)}</>}
       </>}
     </ScrollView>
     <Modal visible={!!decision && decisionOwner === owner} transparent animationType="slide" onRequestClose={closeConfirmation}>
@@ -148,8 +153,8 @@ export default function ProviderDetailScreen() {
           <Text style={styles.title}>Confirm review decision</Text>
           <Text style={styles.value}>Provider: {provider?.displayName || 'Not provided'}</Text><Text style={styles.value}>Key: {provider?.slug || 'Not provided'}</Text>
           <Text style={styles.value}>Change moderation status from {provider?.moderationStatus} to {decision}.</Text>
-          <Text style={styles.label}>Administrative reason (10–1,000 characters)</Text><TextInput accessibilityLabel="Administrative reason" value={reason} onChangeText={setReason} multiline editable={phase === 'idle'} style={[styles.input, styles.reason]} />
-          <Text style={styles.label}>Administrator password</Text><TextInput accessibilityLabel="Administrator password" value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none" autoCorrect={false} editable={phase === 'idle'} style={styles.input} />
+          <Text style={styles.label}>Administrative reason (10–1,000 characters)</Text><TextInput placeholderTextColor="#5a6e6b" placeholder="Explain the reason for this change" accessibilityLabel="Administrative reason" value={reason} onChangeText={setReason} multiline editable={phase === 'idle'} style={[styles.input, styles.reason]} />
+          <Text style={styles.label}>Sample destination (optional)</Text><Text style={styles.value}>Used to validate the current template. For LinkedIn, use in/example-user or company/example-company.</Text><TextInput placeholderTextColor="#5a6e6b" placeholder="e.g. example-user" accessibilityLabel="Sample destination" value={sample} onChangeText={setSample} autoCapitalize="none" autoCorrect={false} editable={phase === 'idle'} style={styles.input} /><Text style={styles.label}>Administrator password</Text><PasswordInput placeholderTextColor="#5a6e6b" placeholder="Enter your administrator password" accessibilityLabel="Administrator password" value={password} onChangeText={setPassword} autoCapitalize="none" autoCorrect={false} editable={phase === 'idle'} style={styles.input} />
           {!!decisionError && <Text accessibilityRole="alert" style={styles.error}>{decisionError}</Text>}
           <AppButton label={phase === 'submitting' ? 'Saving...' : `Confirm status: ${decision}`} onPress={submitDecision} disabled={phase !== 'idle'} /><AppButton label="Cancel" secondary onPress={closeConfirmation} disabled={phase !== 'idle'} />
         </ScrollView></SafeAreaView>

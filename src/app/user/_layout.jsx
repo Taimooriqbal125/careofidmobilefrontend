@@ -9,6 +9,8 @@ export default function CustomerLayout() {
   return <Stack screenOptions={{ headerShown: false }}>
     <Stack.Screen name="support/index" options={{ headerShown: true, title: 'My tickets' }} />
     <Stack.Screen name="support/new" options={{ headerShown: true, title: 'New support ticket' }} />
+    <Stack.Screen name="change-email" options={{ headerShown: true, title: 'Change email' }} />
+    <Stack.Screen name="delete-account" options={{ headerShown: true, title: 'Delete account' }} />
     <Stack.Screen name="subscription" options={{ headerShown: true, title: 'My Subscription' }} />
   </Stack>;
 }

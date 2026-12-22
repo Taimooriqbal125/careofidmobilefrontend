@@ -1,6 +1,7 @@
+import { useHeaderHeight } from 'expo-router/react-navigation';
 import { useEffect, useRef, useState } from 'react';
 import { router } from 'expo-router';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSelector } from 'react-redux';
 
@@ -9,6 +10,7 @@ import { createSupportTicket, getMySupportTickets, supportCategories, supportSta
 import { getCustomerGeneration } from '@/services/auth/customer-session';
 
 export default function NewSupportTicketScreen() {
+  const headerHeight = useHeaderHeight();
   const authenticated = useSelector((state) => state.customerSession.authenticated);
   const generation = getCustomerGeneration();
   const owner = authenticated ? generation : null;
@@ -85,7 +87,7 @@ export default function NewSupportTicketScreen() {
   if (!current) return <SafeAreaView style={styles.safe} />;
   const editing = phase === 'editing' || phase === 'submitting';
   return <SafeAreaView style={styles.safe} edges={['bottom']}>
-    <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+    <KeyboardAvoidingView style={styles.flex} behavior="padding" keyboardVerticalOffset={headerHeight}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <Text style={styles.title}>New support ticket</Text>
         {editing && <>

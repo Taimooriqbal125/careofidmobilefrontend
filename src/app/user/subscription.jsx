@@ -1,3 +1,4 @@
+import { formatTimestamp } from '@/utils/format-timestamp';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -55,11 +56,11 @@ export default function MySubscriptionScreen() {
         <Row title="Plan" value={label(subscription.plan)} />
         <Row title="Subscription status" value={label(subscription.status)} />
         {subscription.cancelAtPeriodEnd && <Text style={styles.notice}>Cancellation is scheduled for the end of the current period.</Text>}
-        {subscription.effectiveAt && <Row title="Effective from" value={subscription.effectiveAt} />}
-        {subscription.expiresAt && <Row title="Period end / expiry" value={subscription.expiresAt} />}
-        {subscription.graceEndsAt && <Row title="Grace period ends" value={subscription.graceEndsAt} />}
+        {subscription.effectiveAt && <Row title="Effective from" value={formatTimestamp(subscription.effectiveAt)} />}
+        {subscription.expiresAt && <Row title="Period end / expiry" value={formatTimestamp(subscription.expiresAt)} />}
+        {subscription.graceEndsAt && <Row title="Grace period ends" value={formatTimestamp(subscription.graceEndsAt)} />}
         {subscription.refundStatus && <Row title="Refund request status" value={label(subscription.refundStatus)} />}
-        {subscription.refundRequestedAt && <Row title="Refund requested" value={subscription.refundRequestedAt} />}
+        {subscription.refundRequestedAt && <Row title="Refund requested" value={formatTimestamp(subscription.refundRequestedAt)} />}
       </View>}
     </ScrollView>
   </SafeAreaView>;

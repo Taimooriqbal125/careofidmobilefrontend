@@ -1,6 +1,8 @@
+import { useHeaderHeight } from 'expo-router/react-navigation';
+import { PasswordInput } from '@/components/PasswordInput';
 import { useEffect, useRef, useState } from 'react';
 import { router } from 'expo-router';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSelector } from 'react-redux';
 
@@ -18,6 +20,7 @@ function Choices({ label, choices, selected, onChange, disabled }) {
 }
 
 export default function NewProviderScreen() {
+  const headerHeight = useHeaderHeight();
   const session = useSelector((state) => state.adminSession);
   const generation = getAdminGeneration();
   const eligible = session.authenticated && ['admin', 'superadmin'].includes(session.admin?.role);
@@ -98,18 +101,18 @@ export default function NewProviderScreen() {
   if (!eligible) return <SafeAreaView style={styles.safe} edges={['bottom']}><View style={styles.content}><Text accessibilityRole="alert" style={styles.error}>Administrator access is required to create providers.</Text><AppButton label="Back to providers" onPress={backToList} /></View></SafeAreaView>;
   if (!current) return <SafeAreaView style={styles.safe} />;
   const editing = phase === 'editing' || phase === 'submitting';
-  return <SafeAreaView style={styles.safe} edges={['bottom']}><KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+  return <SafeAreaView style={styles.safe} edges={['bottom']}><KeyboardAvoidingView style={styles.flex} behavior="padding" keyboardVerticalOffset={headerHeight}>
     <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       <Text style={styles.title}>Add provider</Text>
       {editing && <>
-        <Text style={styles.label}>Provider key</Text><TextInput accessibilityLabel="Provider key" autoCapitalize="none" autoCorrect={false} value={draft.slug} onChangeText={(value) => change('slug', value)} editable={phase === 'editing'} style={styles.input} />{!!slugError && <Text accessibilityRole="alert" style={styles.error}>{slugError}</Text>}
-        <Text style={styles.label}>Display name</Text><TextInput accessibilityLabel="Display name" value={draft.displayName} onChangeText={(value) => change('displayName', value)} editable={phase === 'editing'} style={styles.input} />
+        <Text style={styles.label}>Provider key</Text><TextInput placeholderTextColor="#5a6e6b" placeholder="e.g. example-platform" accessibilityLabel="Provider key" autoCapitalize="none" autoCorrect={false} value={draft.slug} onChangeText={(value) => change('slug', value)} editable={phase === 'editing'} style={styles.input} />{!!slugError && <Text accessibilityRole="alert" style={styles.error}>{slugError}</Text>}
+        <Text style={styles.label}>Display name</Text><TextInput placeholderTextColor="#5a6e6b" placeholder="e.g. Example Platform" accessibilityLabel="Display name" value={draft.displayName} onChangeText={(value) => change('displayName', value)} editable={phase === 'editing'} style={styles.input} />
         <Choices label="Input type" choices={kinds} selected={draft.inputKind} onChange={(value) => change('inputKind', value)} disabled={phase !== 'editing'} />
-        <Text style={styles.label}>URL template</Text><Text style={styles.help}>{draft.inputKind === 'handle' ? 'Example: https://example.com/{handle}' : 'Use exactly {handle} for a complete website URL.'}</Text><TextInput accessibilityLabel="URL template" autoCapitalize="none" autoCorrect={false} value={draft.urlTemplate} onChangeText={(value) => change('urlTemplate', value)} editable={phase === 'editing'} style={styles.input} />
-        <Text style={styles.label}>Sample input</Text><Text style={styles.help}>{draft.inputKind === 'handle' ? 'Enter a safe example username. Some providers may require a specific format.' : 'Enter a complete HTTPS example URL.'}</Text><TextInput accessibilityLabel="Sample input" autoCapitalize="none" autoCorrect={false} value={draft.sample} onChangeText={(value) => change('sample', value)} editable={phase === 'editing'} style={styles.input} />
+        <Text style={styles.label}>URL template</Text><Text style={styles.help}>{draft.inputKind === 'handle' ? 'Example: https://example.com/{handle}' : 'Use exactly {handle} for a complete website URL.'}</Text><TextInput placeholderTextColor="#5a6e6b" placeholder={draft.inputKind === 'handle' ? 'https://example.com/{handle}' : '{handle}'} accessibilityLabel="URL template" autoCapitalize="none" autoCorrect={false} value={draft.urlTemplate} onChangeText={(value) => change('urlTemplate', value)} editable={phase === 'editing'} style={styles.input} />
+        <Text style={styles.label}>Sample input</Text><Text style={styles.help}>{draft.inputKind === 'handle' ? 'Enter a safe example username. Some providers may require a specific format.' : 'Enter a complete HTTPS example URL.'}</Text><TextInput placeholderTextColor="#5a6e6b" placeholder={draft.inputKind === 'handle' ? 'e.g. exampleuser' : 'https://example.com'} accessibilityLabel="Sample input" autoCapitalize="none" autoCorrect={false} value={draft.sample} onChangeText={(value) => change('sample', value)} editable={phase === 'editing'} style={styles.input} />
         <Choices label="Initial moderation status" choices={statuses.map((status) => [status, status])} selected={draft.moderationStatus} onChange={(value) => change('moderationStatus', value)} disabled={phase !== 'editing'} />
-        <Text style={styles.label}>Administrative reason</Text><TextInput accessibilityLabel="Administrative reason" multiline value={draft.reason} onChangeText={(value) => change('reason', value)} editable={phase === 'editing'} style={[styles.input, styles.reason]} />
-        <Text style={styles.label}>Administrator password</Text><TextInput accessibilityLabel="Administrator password" secureTextEntry autoCapitalize="none" autoCorrect={false} value={draft.currentPassword} onChangeText={(value) => change('currentPassword', value)} editable={phase === 'editing'} style={styles.input} />
+        <Text style={styles.label}>Administrative reason</Text><TextInput placeholderTextColor="#5a6e6b" placeholder="Explain why you are adding this provider" accessibilityLabel="Administrative reason" multiline value={draft.reason} onChangeText={(value) => change('reason', value)} editable={phase === 'editing'} style={[styles.input, styles.reason]} />
+        <Text style={styles.label}>Administrator password</Text><PasswordInput placeholderTextColor="#5a6e6b" placeholder="Enter your administrator password" accessibilityLabel="Administrator password" autoCapitalize="none" autoCorrect={false} value={draft.currentPassword} onChangeText={(value) => change('currentPassword', value)} editable={phase === 'editing'} style={styles.input} />
       </>}
       {!!error && <Text accessibilityRole="alert" style={styles.error}>{error}</Text>}
       {(phase === 'submitting' || phase === 'checking') && <ActivityIndicator accessibilityLabel={phase === 'submitting' ? 'Creating provider' : 'Checking providers'} color="#146c73" size="large" />}

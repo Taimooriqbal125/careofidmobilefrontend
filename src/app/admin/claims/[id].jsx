@@ -1,3 +1,5 @@
+import { PasswordInput } from '@/components/PasswordInput';
+import { formatTimestamp } from '@/utils/format-timestamp';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
 import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -145,10 +147,10 @@ export default function ClaimDetailScreen() {
           <Row label="Status" value={claim.status} />
           <Row label="Statement" value={claim.statement} />
           <Row label="Evidence reference" value={claim.evidenceReference} />
-          <Row label="Submitted" value={claim.submittedAt} />
+          <Row label="Submitted" value={formatTimestamp(claim.submittedAt)} />
           <Row label="Decision reason" value={claim.decisionReason} />
           <Row label="Reviewed by" value={claim.processedBy} />
-          <Row label="Reviewed at" value={claim.processedAt} />
+          <Row label="Reviewed at" value={formatTimestamp(claim.processedAt)} />
         </View>}
         {claim && <>
           {!!notice && <Text accessibilityLiveRegion="polite" style={styles.notice}>{notice}</Text>}
@@ -166,9 +168,9 @@ export default function ClaimDetailScreen() {
               <Text style={styles.value}>Claimed COID: {claim?.coid || 'Not provided'}</Text>
               <Text style={styles.value}>{decision === 'approve' ? 'Approval transfers this COID to the claimant and supersedes other pending claims for it.' : 'Rejection does not transfer ownership of this COID.'}</Text>
               <Text style={styles.label}>Decision reason (10–1,000 characters)</Text>
-              <TextInput accessibilityLabel="Decision reason" value={reason} onChangeText={setReason} multiline editable={phase === 'idle'} style={[styles.input, styles.reason]} />
+              <TextInput placeholderTextColor="#5a6e6b" placeholder="Explain your decision" accessibilityLabel="Decision reason" value={reason} onChangeText={setReason} multiline editable={phase === 'idle'} style={[styles.input, styles.reason]} />
               <Text style={styles.label}>Administrator password</Text>
-              <TextInput accessibilityLabel="Administrator password" value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none" autoCorrect={false} editable={phase === 'idle'} style={styles.input} />
+              <PasswordInput placeholderTextColor="#5a6e6b" placeholder="Enter your administrator password" accessibilityLabel="Administrator password" value={password} onChangeText={setPassword} autoCapitalize="none" autoCorrect={false} editable={phase === 'idle'} style={styles.input} />
               {!!decisionError && <Text accessibilityRole="alert" style={styles.error}>{decisionError}</Text>}
               <AppButton label={phase === 'submitting' ? 'Submitting...' : decision === 'approve' ? 'Approve claim' : 'Reject claim'} onPress={submitDecision} disabled={phase !== 'idle'} />
               <AppButton label="Cancel" secondary onPress={closeConfirmation} disabled={phase !== 'idle'} />

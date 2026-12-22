@@ -80,7 +80,7 @@ export default function VerifySignupEmailScreen() {
                 <>
               <Text style={styles.description}>If the address can be registered, a verification code has been sent to {email}.</Text>
               <Text style={styles.label}>Verification code</Text>
-              <TextInput accessibilityLabel="Verification code" value={code} onChangeText={(value) => { setCode(value); setFeedback(''); }} onSubmitEditing={verify} editable={!pending} autoCapitalize="none" autoCorrect={false} style={styles.input} />
+              <TextInput placeholderTextColor="#5a6e6b" placeholder="Enter your verification code" accessibilityLabel="Verification code" value={code} onChangeText={(value) => { setCode(value); setFeedback(''); }} onSubmitEditing={verify} editable={!pending} autoCapitalize="none" autoCorrect={false} style={styles.input} />
               {!!feedback && <Text accessibilityRole="alert" style={styles.feedback}>{feedback}</Text>}
               <AppButton label={pending === 'verify' ? 'Verifying...' : 'Verify email'} onPress={verify} disabled={!!pending} />
               <AppButton label={pending === 'resend' ? 'Sending...' : 'Resend code'} secondary onPress={resend} disabled={!!pending} />

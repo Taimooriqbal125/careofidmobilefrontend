@@ -1,3 +1,4 @@
+import { formatTimestamp } from '@/utils/format-timestamp';
 import { useCallback, useRef, useState } from 'react';
 import { router, useFocusEffect } from 'expo-router';
 import { ActivityIndicator, FlatList, StyleSheet, Text, View } from 'react-native';
@@ -41,7 +42,7 @@ export default function MySupportTicketsScreen() {
     <FlatList data={visible.rows || []} keyExtractor={(item, index) => item.reference || String(index)} contentContainerStyle={styles.content} refreshing={!!visible.rows && visible.loading} onRefresh={load}
       ListHeaderComponent={<><Text style={styles.title}>My tickets</Text><Text style={styles.description}>Your most recent 100 support tickets.</Text><AppButton label="New ticket" onPress={() => router.push('/user/support/new')} />{visible.loading && !visible.rows && <ActivityIndicator accessibilityLabel="Loading tickets" color="#146c73" size="large" />}{visible.error && <View style={styles.errorBox}><Text accessibilityRole="alert" style={styles.error}>{visible.rows ? 'Could not refresh. Showing your last loaded tickets.' : 'Could not load your tickets. Please try again.'}</Text><AppButton label="Retry" onPress={load} disabled={visible.loading} /></View>}</>}
       ListEmptyComponent={!visible.loading && !visible.error && visible.rows ? <Text style={styles.description}>You have no support tickets yet.</Text> : null}
-      renderItem={({ item }) => <View style={styles.card}><Text style={styles.subject}>{item.subject || 'No subject'}</Text><Text style={styles.meta}>Reference: {item.reference || 'Unavailable'}</Text><Text style={styles.meta}>Status: {supportStatusLabel(item.status)}</Text><Text style={styles.meta}>Category: {supportCategories.find(([key]) => key === item.category)?.[1] || 'Unavailable'}</Text><Text style={styles.meta}>Submitted: {item.submittedAt || 'Unavailable'}</Text><Text style={styles.meta}>Updated: {item.updatedAt || 'Unavailable'}</Text></View>}
+      renderItem={({ item }) => <View style={styles.card}><Text style={styles.subject}>{item.subject || 'No subject'}</Text><Text style={styles.meta}>Reference: {item.reference || 'Unavailable'}</Text><Text style={styles.meta}>Status: {supportStatusLabel(item.status)}</Text><Text style={styles.meta}>Category: {supportCategories.find(([key]) => key === item.category)?.[1] || 'Unavailable'}</Text><Text style={styles.meta}>Submitted: {formatTimestamp(item.submittedAt)}</Text><Text style={styles.meta}>Updated: {formatTimestamp(item.updatedAt)}</Text></View>}
     />
   </SafeAreaView>;
 }

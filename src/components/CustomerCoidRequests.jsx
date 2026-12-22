@@ -1,3 +1,4 @@
+import { formatTimestamp } from '@/utils/format-timestamp';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, TextInput, View } from 'react-native';
 
@@ -13,11 +14,6 @@ import { getCustomerGeneration } from '@/services/auth/customer-session';
 function responseMessage(error, fallback) {
   const message = error.response?.data?.error?.message;
   return typeof message === 'string' && message.trim() ? message : fallback;
-}
-
-function formatTimestamp(value) {
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? value : date.toLocaleString();
 }
 
 function validateCoid(value) {
@@ -220,7 +216,8 @@ export function CustomerCoidRequests({ coid }) {
                     editable={!isBusy}
                     maxLength={32}
                     onChangeText={(value) => { setRequestedCoid(value); setSubmitError(''); }}
-                    placeholder="newname"
+                    placeholder="Enter your desired COID"
+                    placeholderTextColor="#5a6e6b"
                     style={styles.input}
                     value={requestedCoid}
                   />
@@ -232,6 +229,7 @@ export function CustomerCoidRequests({ coid }) {
                     multiline
                     onChangeText={(value) => { setChangeReason(value); setSubmitError(''); }}
                     placeholder="Explain why you are requesting this change."
+                    placeholderTextColor="#5a6e6b"
                     style={[styles.input, styles.multiline]}
                     textAlignVertical="top"
                     value={changeReason}

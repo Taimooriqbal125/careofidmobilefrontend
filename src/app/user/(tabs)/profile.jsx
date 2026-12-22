@@ -116,11 +116,13 @@ export default function ProfileScreen() {
         )}
         {!!error && <Text accessibilityRole="alert" style={styles.error}>{error}</Text>}
         {profile && <AppButton label="Edit profile" onPress={edit} disabled={loading} />}
+        <AppButton label="Change email" secondary onPress={() => router.push('/user/change-email')} />
         <AppButton label="Change password" secondary onPress={() => router.push('/user/change-password')} />
-        <AppButton label="Support — My tickets" secondary onPress={() => router.push('/user/support')} />
+        <AppButton label="Support - My tickets" secondary onPress={() => router.push('/user/support')} />
         <AppButton label="My Subscription" secondary onPress={() => router.push('/user/subscription')} />
         {error ? <AppButton label="Try again" onPress={load} disabled={loading} /> : profile ? <AppButton label={loading ? 'Refreshing...' : 'Refresh profile'} onPress={load} disabled={loading} /> : null}
         <AppButton label="Sign out" secondary onPress={signOut} />
+        <AppButton label="Delete account" secondary onPress={() => router.push('/user/delete-account')} />
       </ScrollView>
     </SafeAreaView>
   );

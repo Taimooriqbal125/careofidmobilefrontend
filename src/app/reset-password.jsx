@@ -1,3 +1,4 @@
+import { PasswordInput } from '@/components/PasswordInput';
 import { useEffect, useRef, useState } from 'react';
 import { router, useNavigation } from 'expo-router';
 import {
@@ -6,7 +7,6 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -100,9 +100,9 @@ export default function ResetPasswordScreen() {
           ) : (
             <View style={styles.form}>
               <Text style={styles.label}>New password</Text>
-              <TextInput accessibilityLabel="New password" autoCapitalize="none" autoCorrect={false} autoComplete="new-password" editable={!pending} onChangeText={(value) => { setPassword(value); setError(''); }} secureTextEntry style={styles.input} value={password} />
+              <PasswordInput placeholderTextColor="#5a6e6b" placeholder="Enter your new password" accessibilityLabel="New password" autoCapitalize="none" autoCorrect={false} autoComplete="new-password" editable={!pending} onChangeText={(value) => { setPassword(value); setError(''); }} style={styles.input} value={password} />
               <Text style={styles.label}>Confirm new password</Text>
-              <TextInput accessibilityLabel="Confirm new password" autoCapitalize="none" autoCorrect={false} autoComplete="new-password" editable={!pending} onChangeText={(value) => { setPasswordConfirmation(value); setError(''); }} onSubmitEditing={submit} secureTextEntry style={styles.input} value={passwordConfirmation} />
+              <PasswordInput placeholderTextColor="#5a6e6b" placeholder="Confirm your new password" accessibilityLabel="Confirm new password" autoCapitalize="none" autoCorrect={false} autoComplete="new-password" editable={!pending} onChangeText={(value) => { setPasswordConfirmation(value); setError(''); }} onSubmitEditing={submit} style={styles.input} value={passwordConfirmation} />
               {!!error && <Text accessibilityRole="alert" style={styles.error}>{error}</Text>}
               <AppButton label={pending ? 'Updating...' : 'Update password'} onPress={submit} disabled={pending} />
               <AppButton label="Restart password recovery" secondary onPress={restart} disabled={pending} />

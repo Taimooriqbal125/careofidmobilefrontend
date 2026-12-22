@@ -1,5 +1,5 @@
 import { Redirect, router, Tabs } from 'expo-router';
-import { Text } from 'react-native';
+import { Ionicons } from '@react-native-vector-icons/ionicons';
 import { useSelector } from 'react-redux';
 import { CustomerSessionStatus } from '@/components/CustomerSessionStatus';
 import { AdminSessionStatus } from '@/components/AdminSessionStatus';
@@ -14,9 +14,9 @@ export function RoleTabs({ role, tabs }) {
   }
   if (role === 'admin' && !adminSession.authenticated) return <Redirect href="/admin-login" />;
   return (
-    <Tabs screenOptions={{ headerShown: false, tabBarActiveTintColor: '#146c73', tabBarInactiveTintColor: '#81918e', tabBarStyle: { backgroundColor: '#fff', borderTopColor: '#e5eeeb' } }}>
+    <Tabs screenOptions={{ headerShown: false, tabBarHideOnKeyboard: true, tabBarActiveTintColor: '#146c73', tabBarInactiveTintColor: '#81918e', tabBarStyle: { backgroundColor: '#fff', borderTopColor: '#e5eeeb' } }}>
       {tabs.map(({ name, title, icon }) => (
-        <Tabs.Screen key={name} name={name} options={{ title, tabBarIcon: ({ color }) => <Text style={{ color, fontSize: 20 }}>{icon}</Text> }} />
+        <Tabs.Screen key={name} name={name} options={{ title, tabBarIcon: ({ color, focused, size }) => <Ionicons name={focused ? icon : `${icon}-outline`} size={size} color={color} /> }} />
       ))}
     </Tabs>
   );

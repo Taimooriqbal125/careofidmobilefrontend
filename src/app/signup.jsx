@@ -1,3 +1,4 @@
+import { PasswordInput } from '@/components/PasswordInput';
 import { useRef, useState } from 'react';
 import { router } from 'expo-router';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
@@ -61,17 +62,17 @@ export default function SignupScreen() {
             <View style={styles.form}>
               <Text style={styles.description}>An invitation may be required depending on your account setup.</Text>
               <Text style={styles.label}>First name</Text>
-              <TextInput accessibilityLabel="First name" value={firstName} onChangeText={setFirstName} editable={!pending} autoComplete="given-name" style={styles.input} />
+              <TextInput placeholderTextColor="#5a6e6b" placeholder="Enter your first name" accessibilityLabel="First name" value={firstName} onChangeText={setFirstName} editable={!pending} autoComplete="given-name" style={styles.input} />
               <Text style={styles.label}>Last name</Text>
-              <TextInput accessibilityLabel="Last name" value={lastName} onChangeText={setLastName} editable={!pending} autoComplete="family-name" style={styles.input} />
+              <TextInput placeholderTextColor="#5a6e6b" placeholder="Enter your last name" accessibilityLabel="Last name" value={lastName} onChangeText={setLastName} editable={!pending} autoComplete="family-name" style={styles.input} />
               <Text style={styles.label}>Email address</Text>
-              <TextInput accessibilityLabel="Email address" value={email} onChangeText={setEmail} editable={!pending} autoCapitalize="none" autoCorrect={false} autoComplete="email" keyboardType="email-address" style={styles.input} />
+              <TextInput placeholderTextColor="#5a6e6b" placeholder="you@example.com" accessibilityLabel="Email address" value={email} onChangeText={setEmail} editable={!pending} autoCapitalize="none" autoCorrect={false} autoComplete="email" keyboardType="email-address" style={styles.input} />
               <Text style={styles.label}>Password</Text>
-              <TextInput accessibilityLabel="Password" value={password} onChangeText={setPassword} editable={!pending} autoCapitalize="none" autoCorrect={false} autoComplete="new-password" secureTextEntry style={styles.input} />
+              <PasswordInput placeholderTextColor="#5a6e6b" placeholder="Enter your password" accessibilityLabel="Password" value={password} onChangeText={setPassword} editable={!pending} autoCapitalize="none" autoCorrect={false} autoComplete="new-password" style={styles.input} />
               <Text style={styles.label}>Confirm password</Text>
-              <TextInput accessibilityLabel="Confirm password" value={confirmation} onChangeText={setConfirmation} editable={!pending} autoCapitalize="none" autoCorrect={false} autoComplete="new-password" secureTextEntry style={styles.input} />
+              <PasswordInput placeholderTextColor="#5a6e6b" placeholder="Confirm your password" accessibilityLabel="Confirm password" value={confirmation} onChangeText={setConfirmation} editable={!pending} autoCapitalize="none" autoCorrect={false} autoComplete="new-password" style={styles.input} />
               <Text style={styles.label}>Invitation token</Text>
-              <TextInput accessibilityLabel="Invitation token" value={invitation} onChangeText={setInvitation} editable={!pending} autoCapitalize="none" autoCorrect={false} style={styles.input} />
+              <TextInput placeholderTextColor="#5a6e6b" placeholder="Enter invitation token (optional)" accessibilityLabel="Invitation token" value={invitation} onChangeText={setInvitation} editable={!pending} autoCapitalize="none" autoCorrect={false} style={styles.input} />
               <View style={styles.terms}><Text style={styles.label}>I accept the terms</Text><Switch accessibilityLabel="Accept the terms" value={terms} onValueChange={setTerms} disabled={pending} /></View>
               {!!error && <Text accessibilityRole="alert" style={styles.error}>{error}</Text>}
               <AppButton label={pending ? 'Submitting...' : 'Create account'} onPress={submit} disabled={pending} />

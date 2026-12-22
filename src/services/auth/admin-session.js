@@ -223,7 +223,9 @@ export async function adminRequest(config, { retryUnauthorized = true } = {}) {
     return await sendAdminRequest(config, token, version);
   } catch (error) {
     if (!retryUnauthorized || !needsRefresh(error) || version !== generation) throw error;
-    token = await refreshAdminSession();
+    // A different request may already have rotated the token while this 401
+    // was in flight. Reuse that token instead of rotating the new pair again.
+    token = accessToken && accessToken !== token ? accessToken : await refreshAdminSession();
     ensureCurrent(version);
     return sendAdminRequest(config, token, version);
   }

@@ -31,6 +31,8 @@ The `/admin` route tree is guarded by its parent layout, but client-side route g
 
 Set `EXPO_PUBLIC_API_URL` before using the Axios client. Expo public environment values are bundled into the app and must not contain secrets.
 
+Admin destination editing is disabled unless `EXPO_PUBLIC_ADMIN_DESTINATION_EDIT_ENABLED=true`. Enable it only after the backend destination-version migration and coordinated rollout are complete; old or external writers can still overwrite a saved edit. Restart Expo after changing the value. The editor requires a version and provider-rules fingerprint, submits explicit PATCH operations, and reloads after conflicts or uncertain outcomes.
+
 Use `customerRequest` from `src/services/api/customer-client.js` for protected customer API calls. It sends the current access token and shares one refresh on the backend's `401 unauthorized` response; public and admin requests must continue to use their own API paths. Login, refresh, and session-validation `/me` calls intentionally bypass this retry path.
 
 The customer COID tab loads `/me/coid`, `/providers`, and `/me/destinations`. The backend treats `PUT /me/destinations` as a complete replacement: always send an item for every active provider, using an empty value to explicitly remove a destination. Never omit providers when saving.

@@ -1,3 +1,4 @@
+import { PasswordInput } from '@/components/PasswordInput';
 import { useEffect, useRef, useState } from 'react';
 import { Redirect, router, useNavigation } from 'expo-router';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -215,9 +216,9 @@ export default function AdminLoginScreen() {
           {step === 'credentials' && (
             <View style={styles.form}>
               <Text style={styles.label}>Email address</Text>
-              <TextInput accessibilityLabel="Admin email address" autoCapitalize="none" autoCorrect={false} autoComplete="email" editable={!pending} keyboardType="email-address" onChangeText={(value) => { setEmail(value); setError(''); }} style={styles.input} value={email} />
+              <TextInput placeholderTextColor="#5a6e6b" placeholder="admin@example.com" accessibilityLabel="Admin email address" autoCapitalize="none" autoCorrect={false} autoComplete="email" editable={!pending} keyboardType="email-address" onChangeText={(value) => { setEmail(value); setError(''); }} style={styles.input} value={email} />
               <Text style={styles.label}>Password</Text>
-              <TextInput accessibilityLabel="Admin password" autoCapitalize="none" autoCorrect={false} autoComplete="current-password" editable={!pending} onChangeText={(value) => { setPassword(value); setError(''); }} onSubmitEditing={submitCredentials} secureTextEntry style={styles.input} value={password} />
+              <PasswordInput placeholderTextColor="#5a6e6b" placeholder="Enter your password" accessibilityLabel="Admin password" autoCapitalize="none" autoCorrect={false} autoComplete="current-password" editable={!pending} onChangeText={(value) => { setPassword(value); setError(''); }} onSubmitEditing={submitCredentials} style={styles.input} value={password} />
               {!!error && <Text accessibilityRole="alert" style={styles.error}>{error}</Text>}
               <AppButton label={pending ? 'Signing in...' : 'Continue'} disabled={pending} onPress={submitCredentials} />
             </View>
@@ -229,7 +230,7 @@ export default function AdminLoginScreen() {
               <Text style={styles.description}>Add this key manually in an authenticator app configured for 6-digit codes.</Text>
               <Text selectable style={styles.secret}>{secret}</Text>
               <Text style={styles.label}>Authenticator code</Text>
-              <TextInput accessibilityLabel="Authenticator code" autoCapitalize="none" autoCorrect={false} editable={!pending} keyboardType="number-pad" maxLength={6} onChangeText={(value) => { setCode(value.replace(/\D/g, '')); setError(''); }} style={styles.input} value={code} />
+              <TextInput placeholderTextColor="#5a6e6b" placeholder="Enter 6-digit code" accessibilityLabel="Authenticator code" autoCapitalize="none" autoCorrect={false} editable={!pending} keyboardType="number-pad" maxLength={6} onChangeText={(value) => { setCode(value.replace(/\D/g, '')); setError(''); }} style={styles.input} value={code} />
               {!!error && <Text accessibilityRole="alert" style={styles.error}>{error}</Text>}
               <AppButton label={pending ? 'Verifying...' : 'Verify and enable MFA'} disabled={pending} onPress={submitCode} />
               <AppButton label="Start over" secondary disabled={pending} onPress={() => startOver()} />
@@ -240,7 +241,7 @@ export default function AdminLoginScreen() {
             <View style={styles.form}>
               <Text style={styles.label}>Multi-factor authentication</Text>
               <Text style={styles.description}>Enter a 6-digit authenticator code or an 8-character recovery code.</Text>
-              <TextInput accessibilityLabel="Authenticator or recovery code" autoCapitalize="characters" autoCorrect={false} editable={!pending} maxLength={8} onChangeText={(value) => { setCode(value.replace(/\s/g, '')); setError(''); }} style={styles.input} value={code} />
+              <TextInput placeholderTextColor="#5a6e6b" placeholder="Enter authenticator or recovery code" accessibilityLabel="Authenticator or recovery code" autoCapitalize="characters" autoCorrect={false} editable={!pending} maxLength={8} onChangeText={(value) => { setCode(value.replace(/\s/g, '')); setError(''); }} style={styles.input} value={code} />
               {!!error && <Text accessibilityRole="alert" style={styles.error}>{error}</Text>}
               <AppButton label={pending ? 'Verifying...' : 'Verify and sign in'} disabled={pending} onPress={submitCode} />
               <AppButton label="Start over" secondary disabled={pending} onPress={() => startOver()} />

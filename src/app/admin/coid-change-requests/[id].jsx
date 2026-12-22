@@ -1,3 +1,5 @@
+import { PasswordInput } from '@/components/PasswordInput';
+import { formatTimestamp } from '@/utils/format-timestamp';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
 import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -150,10 +152,10 @@ export default function CoidChangeDetailScreen() {
           <Row label="Name" value={visible.item.name} />
           <Row label="Email" value={visible.item.email} />
           <Row label="Reason" value={visible.item.reason} />
-          <Row label="Submitted" value={visible.item.submittedAt} />
+          <Row label="Submitted" value={formatTimestamp(visible.item.submittedAt)} />
           {visible.item.decisionReason && <Row label="Decision reason" value={visible.item.decisionReason} />}
           {visible.item.processedBy && <Row label="Processed by" value={visible.item.processedBy} />}
-          {visible.item.processedAt && <Row label="Processed" value={visible.item.processedAt} />}
+          {visible.item.processedAt && <Row label="Processed" value={formatTimestamp(visible.item.processedAt)} />}
         </View>
           {!!notice && <Text accessibilityLiveRegion="polite" style={styles.notice}>{notice}</Text>}
           {(phase === 'submitting' || phase === 'checking') && <ActivityIndicator accessibilityLabel={phase === 'submitting' ? 'Submitting decision' : 'Checking request status'} color="#146c73" />}
@@ -170,9 +172,9 @@ export default function CoidChangeDetailScreen() {
               <Text style={styles.value}>{visible.item?.name || visible.item?.email}</Text>
               <Text style={styles.value}>{visible.item?.currentCoid} → {visible.item?.requestedCoid}</Text>
               <Text style={styles.label}>Decision reason (10–1,000 characters)</Text>
-              <TextInput accessibilityLabel="Decision reason" value={reason} onChangeText={setReason} multiline editable={phase === 'idle'} style={[styles.input, styles.reason]} />
+              <TextInput placeholderTextColor="#5a6e6b" placeholder="Explain your decision" accessibilityLabel="Decision reason" value={reason} onChangeText={setReason} multiline editable={phase === 'idle'} style={[styles.input, styles.reason]} />
               <Text style={styles.label}>Administrator password</Text>
-              <TextInput accessibilityLabel="Administrator password" value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none" autoCorrect={false} editable={phase === 'idle'} style={styles.input} />
+              <PasswordInput placeholderTextColor="#5a6e6b" placeholder="Enter your administrator password" accessibilityLabel="Administrator password" value={password} onChangeText={setPassword} autoCapitalize="none" autoCorrect={false} editable={phase === 'idle'} style={styles.input} />
               {!!decisionError && <Text accessibilityRole="alert" style={styles.error}>{decisionError}</Text>}
               <AppButton label={phase === 'submitting' ? 'Submitting...' : decision === 'approve' ? 'Approve COID change' : 'Reject request'} onPress={submitDecision} disabled={phase !== 'idle'} />
               <AppButton label="Cancel" secondary onPress={closeConfirmation} disabled={phase !== 'idle'} />

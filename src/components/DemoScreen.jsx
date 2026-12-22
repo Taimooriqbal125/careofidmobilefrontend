@@ -6,9 +6,8 @@ import { useSelector } from 'react-redux';
 
 import { AppButton } from '@/components/AppButton';
 import { signOutAdmin } from '@/services/auth/admin-session';
-import { signOutCustomer } from '@/services/auth/customer-session';
 
-export function DemoScreen({ role, title, description, items }) {
+export function DemoScreen({ role, title, description, items, showSignOut = true }) {
   const admin = useSelector((state) => state.adminSession.admin);
   const [pending, setPending] = useState(false);
   const active = useRef(true);
@@ -18,10 +17,6 @@ export function DemoScreen({ role, title, description, items }) {
     return () => { active.current = false; };
   }, []);
   function switchRole() {
-    if (role === 'user') {
-      signOutCustomer().catch(() => {});
-      return;
-    }
     if (signOutPending.current) return;
     signOutPending.current = true;
     setPending(true);
@@ -44,7 +39,7 @@ export function DemoScreen({ role, title, description, items }) {
           <Text style={styles.cardTitle}>Getting started</Text>
           {items.map((item) => <Text key={item} style={styles.item}>?  {item}</Text>)}
         </View>
-        <AppButton label={role === 'user' ? 'Sign out' : pending ? 'Signing out...' : 'Sign out admin'} secondary disabled={pending} onPress={switchRole} />
+        {role === 'admin' && showSignOut && <AppButton label={pending ? 'Signing out...' : 'Sign out admin'} secondary disabled={pending} onPress={switchRole} />}
         <Text style={styles.footnote}>{role === 'admin' ? 'Admin authentication is active; management tools are still placeholders.' : 'This screen contains demo content.'}</Text>
       </ScrollView>
     </SafeAreaView>

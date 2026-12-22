@@ -15,8 +15,6 @@
   },
   "include": [
     "src/**/*.js",
-    "src/**/*.jsx",
-    ".expo/types/**/*.ts",
-    "expo-env.d.ts"
+    "src/**/*.jsx"
   ]
 }

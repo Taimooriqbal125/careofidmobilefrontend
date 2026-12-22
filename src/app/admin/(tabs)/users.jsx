@@ -1,5 +1,30 @@
-import { DemoScreen } from '@/components/DemoScreen';
+import { useCallback, useRef, useState } from 'react';
+import { ActivityIndicator, FlatList, KeyboardAvoidingView, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { router, useFocusEffect } from 'expo-router';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSelector } from 'react-redux';
+import { AppButton } from '@/components/AppButton';
+import { listAdminCoids } from '@/services/api/admin-coids';
+import { getAdminGeneration } from '@/services/auth/admin-session';
 
-export default function ManageusersScreen() {
-  return <DemoScreen role="admin" title="Manage users" description="A place to review and manage users." items={ ['User records will appear here.', 'User-management APIs are not connected yet.'] } />;
+const initial = { rows: [], page: 0, total: 0, perPage: 25, loading: false, error: '', loaded: false };
+export default function ManageUsersScreen() {
+  const role = useSelector((state) => state.adminSession.admin?.role);
+  const [query, setQuery] = useState(''); const [filters, setFilters] = useState({ q: '', status: 'all', type: 'all', visibility: 'all' });
+  const [result, setResult] = useState(initial); const seq = useRef(0); const filtersRef = useRef(filters);
+  const load = useCallback(async (page, selected) => {
+    const id = ++seq.current; const generation = getAdminGeneration();
+    setResult((prev) => ({ ...(page === 1 ? initial : prev), loading: true }));
+    try { const data = await listAdminCoids({ ...selected, page }); if (id !== seq.current || generation !== getAdminGeneration()) return; setResult((prev) => { const prior = page === 1 ? [] : prev.rows; const seen = new Set(prior.map((row) => row.id)); return { ...data, rows: [...prior, ...data.rows.filter((row) => !seen.has(row.id))], loading: false, loaded: true, error: '' }; }); }
+    catch { if (id === seq.current && generation === getAdminGeneration()) setResult((prev) => ({ ...prev, loading: false, error: 'Could not load COID records. Please try again.' })); }
+  }, []);
+  useFocusEffect(useCallback(() => { let active = true; Promise.resolve().then(() => { if (active) load(1, filtersRef.current); }); return () => { active = false; seq.current += 1; }; }, [load]));
+  function apply(next) { filtersRef.current = next; setFilters(next); load(1, next); }
+  function choices(label, key, values) { return <View style={styles.filters}><Text style={styles.label}>{label}</Text><View style={styles.options}>{values.map((value) => <Pressable key={value} accessibilityRole="button" accessibilityState={{ selected: filters[key] === value }} onPress={() => apply({ ...filters, [key]: value })} style={[styles.chip, filters[key] === value && styles.selected]}><Text style={filters[key] === value ? styles.selectedText : styles.label}>{value}</Text></Pressable>)}</View></View>; }
+  return <SafeAreaView style={styles.safe} edges={['top']}><KeyboardAvoidingView style={{ flex: 1 }} behavior="padding"><FlatList keyboardShouldPersistTaps="handled" data={result.rows} keyExtractor={(item) => String(item.id)} contentContainerStyle={styles.content} refreshing={result.loading && result.loaded} onRefresh={() => load(1, filters)}
+    ListHeaderComponent={<><Text style={styles.title}>Manage users</Text><Text style={styles.description}>Browse customer COIDs and placeholders. Accounts without a COID are not listed here.</Text>{['admin', 'superadmin'].includes(role) && <><AppButton label="Customer accounts" secondary onPress={() => router.push('/admin/customers')} /><AppButton label="Create placeholder COID" onPress={() => router.push('/admin/coids/new')} /></>}<Text style={styles.label}>Search COID, name, email or phone</Text><TextInput accessibilityLabel="Search COIDs" placeholder="Search COIDs" placeholderTextColor="#5a6e6b" value={query} onChangeText={setQuery} onSubmitEditing={() => apply({ ...filters, q: query.trim() })} style={styles.input} /><AppButton label="Search" secondary onPress={() => apply({ ...filters, q: query.trim() })} />{choices('Status', 'status', ['all', 'active', 'inactive'])}{choices('Account type', 'type', ['all', 'normal', 'placeholder'])}{choices('Visibility', 'visibility', ['all', 'public', 'hidden'])}{result.loading && !result.loaded && <ActivityIndicator color="#146c73" accessibilityLabel="Loading COIDs" />}{!!result.error && <View style={styles.filters}><Text accessibilityRole="alert" style={styles.error}>{result.error}</Text><AppButton label="Retry" secondary onPress={() => load(result.page ? result.page + 1 : 1, filters)} /></View>}{result.loaded && <Text style={styles.description}>{result.total} records</Text>}</>}
+    ListEmptyComponent={result.loaded && !result.loading && !result.error ? <Text style={styles.description}>No matching COID records.</Text> : null}
+    ListFooterComponent={result.page * result.perPage < result.total && !result.error ? <AppButton label={result.loading ? 'Loading...' : 'Load more'} disabled={result.loading} onPress={() => load(result.page + 1, filters)} /> : null}
+    renderItem={({ item }) => <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/admin/coids/[id]', params: { id: String(item.id) } })} style={styles.card}><Text style={styles.name}>{item.coid}</Text><Text style={styles.description}>{[item.firstName, item.lastName].filter(Boolean).join(' ')}</Text><Text style={styles.description}>{item.accountType || 'Unknown type'} · {item.status} · {item.isMasked ? 'Masked' : 'Unmasked'}</Text></Pressable>} /></KeyboardAvoidingView></SafeAreaView>;
 }
+const styles = StyleSheet.create({ safe: { flex: 1, backgroundColor: '#f6f8f7' }, content: { padding: 24, gap: 12, maxWidth: 650, width: '100%', alignSelf: 'center' }, title: { color: '#172b2b', fontSize: 28, fontWeight: '700' }, description: { color: '#5a6e6b', lineHeight: 22 }, label: { color: '#5a6e6b' }, input: { backgroundColor: '#fff', borderWidth: 1, borderColor: '#cbdad6', borderRadius: 14, padding: 14, color: '#172b2b' }, filters: { gap: 8 }, options: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 }, chip: { borderWidth: 1, borderColor: '#cbdad6', borderRadius: 18, paddingHorizontal: 12, paddingVertical: 8 }, selected: { backgroundColor: '#146c73' }, selectedText: { color: '#fff' }, card: { backgroundColor: '#fff', padding: 20, borderRadius: 18, gap: 5 }, name: { color: '#146c73', fontSize: 18, fontWeight: '700' }, error: { color: '#a22' } });

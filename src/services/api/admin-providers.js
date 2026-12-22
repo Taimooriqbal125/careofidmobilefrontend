@@ -6,19 +6,22 @@ function validProvider(provider) {
     && (provider.reviewedAt === null || typeof provider.reviewedAt === 'string');
 }
 
-export async function getPendingProviders(page = 1) {
+export async function getProviders(page = 1, status = 'pending') {
   if (!Number.isSafeInteger(page) || page < 1) throw new Error('Invalid provider page');
-  const response = await adminRequest({ method: 'get', url: '/providers', params: { status: 'pending', page } });
+  if (!['all', 'pending', 'active', 'disabled', 'rejected'].includes(status)) throw new Error('Invalid provider status');
+  const response = await adminRequest({ method: 'get', url: '/providers', params: { status, page } });
   const data = response.data?.data;
   const pagination = data?.pagination;
   if (response.data?.success !== true || !Array.isArray(data?.providers)
-    || !data.providers.every((provider) => validProvider(provider) && provider.moderationStatus === 'pending')
+    || !data.providers.every((provider) => validProvider(provider) && (status === 'all' || provider.moderationStatus === status))
     || pagination?.page !== page || !Number.isSafeInteger(pagination.perPage) || pagination.perPage < 1
     || !Number.isSafeInteger(pagination.total) || pagination.total < 0 || data.providers.length > pagination.perPage) {
     throw new Error('Invalid provider queue response');
   }
   return { providers: data.providers, page, perPage: pagination.perPage, total: pagination.total };
 }
+
+export function getPendingProviders(page = 1) { return getProviders(page, 'pending'); }
 
 export async function getAdminProvider(id) {
   if (!Number.isSafeInteger(id) || id < 1) throw new Error('Invalid provider ID');
@@ -28,11 +31,19 @@ export async function getAdminProvider(id) {
   return provider;
 }
 
-export async function updateProviderModeration(id, moderationStatus, reason, currentPassword) {
+export async function updateProviderModeration(id, moderationStatus, reason, currentPassword, sample) {
   if (!Number.isSafeInteger(id) || id < 1 || !['pending', 'active', 'disabled', 'rejected'].includes(moderationStatus)) throw new Error('Invalid provider decision');
-  const response = await adminRequest({ method: 'patch', url: `/providers/${id}`, data: { moderationStatus, reason, currentPassword } }, { retryUnauthorized: false });
+  const response = await adminRequest({ method: 'patch', url: `/providers/${id}`, data: { moderationStatus, reason, currentPassword, ...(sample ? { sample } : {}) } }, { retryUnauthorized: false });
   const provider = response.data?.data?.provider;
   if (response.data?.success !== true || !validProvider(provider) || provider.id !== id || provider.moderationStatus !== moderationStatus) throw new Error('Provider update could not be confirmed');
+  return provider;
+}
+
+export async function updateAdminProvider(id, changes) {
+  if (!Number.isSafeInteger(id) || id < 1) throw new Error('Invalid provider ID');
+  const response = await adminRequest({ method: 'patch', url: `/providers/${id}`, data: changes }, { retryUnauthorized: false });
+  const provider = response.data?.data?.provider;
+  if (response.data?.success !== true || !validProvider(provider) || provider.id !== id) throw new Error('Provider update could not be confirmed');
   return provider;
 }
 
@@ -60,4 +71,10 @@ export async function findProviderBySlug(slug, shouldContinue = () => true) {
     if (!data.providers.length) throw new Error('Incomplete provider list');
     page += 1;
   }
+}
+export async function getActiveProviders(page = 1) {
+  const response = await adminRequest({ method: 'get', url: '/providers', params: { status: 'active', page } });
+  const data = response.data?.data; const pagination = data?.pagination;
+  if (response.data?.success !== true || !Array.isArray(data?.providers) || !data.providers.every((provider) => validProvider(provider) && provider.moderationStatus === 'active') || pagination?.page !== page || !Number.isSafeInteger(pagination?.perPage) || pagination.perPage < 1 || !Number.isSafeInteger(pagination?.total) || pagination.total < 0) throw new Error('Invalid active providers response');
+  return { providers: data.providers, page, perPage: pagination.perPage, total: pagination.total };
 }
