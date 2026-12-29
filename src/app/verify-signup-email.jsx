@@ -1,9 +1,9 @@
 import { useRef, useState } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { AppButton } from '@/components/AppButton';
+import { AppLayout, Card, PrimaryButton, PublicInput } from '@/components/AppLayout';
 import { resendSignupVerification, verifySignupEmail } from '@/services/api/customer-auth';
 
 export default function VerifySignupEmailScreen() {
@@ -63,52 +63,57 @@ export default function VerifySignupEmailScreen() {
   function back() { if (router.canGoBack()) router.back(); else router.replace('/signup'); }
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
       <KeyboardAvoidingView style={styles.safe} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        <AppLayout header="none" scrollable contentContainerStyle={styles.content}>
+        <Card style={styles.card}>
           <Pressable accessibilityRole="button" onPress={back} disabled={!!pending} style={styles.back}><Text style={styles.link}>Back</Text></Pressable>
-          <Text style={styles.eyebrow}>CAREOFID</Text>
           <Text style={styles.title}>Verify email</Text>
           {email ? (
             <View style={styles.form}>
               {verified ? (
                 <>
                   <Text accessibilityLiveRegion="polite" style={styles.description}>{feedback}</Text>
-                  <AppButton label="Sign in" onPress={() => router.replace('/login')} />
+                  <PrimaryButton label="Sign in" style={styles.button} onPress={() => router.replace('/login')} />
                 </>
               ) : (
                 <>
               <Text style={styles.description}>If the address can be registered, a verification code has been sent to {email}.</Text>
               <Text style={styles.label}>Verification code</Text>
-              <TextInput placeholderTextColor="#5a6e6b" placeholder="Enter your verification code" accessibilityLabel="Verification code" value={code} onChangeText={(value) => { setCode(value); setFeedback(''); }} onSubmitEditing={verify} editable={!pending} autoCapitalize="none" autoCorrect={false} style={styles.input} />
+              <PublicInput placeholderTextColor="#7A8797" placeholder="Enter your verification code" accessibilityLabel="Verification code" value={code} onChangeText={(value) => { setCode(value); setFeedback(''); }} onSubmitEditing={verify} editable={!pending} autoCapitalize="none" autoCorrect={false} autoComplete="one-time-code" />
               {!!feedback && <Text accessibilityRole="alert" style={styles.feedback}>{feedback}</Text>}
-              <AppButton label={pending === 'verify' ? 'Verifying...' : 'Verify email'} onPress={verify} disabled={!!pending} />
-              <AppButton label={pending === 'resend' ? 'Sending...' : 'Resend code'} secondary onPress={resend} disabled={!!pending} />
+              <PrimaryButton label={pending === 'verify' ? 'Verifying...' : 'Verify email'} style={styles.button} onPress={verify} disabled={!!pending} />
+              <Pressable accessibilityRole="button" onPress={resend} disabled={!!pending} style={styles.resend}>
+                <Text style={[styles.link, !!pending && styles.disabled]}>{pending === 'resend' ? 'Sending...' : 'Resend code'}</Text>
+              </Pressable>
                 </>
               )}
             </View>
           ) : (
             <View style={styles.form}>
               <Text style={styles.description}>Start account creation to provide your email address.</Text>
-              <AppButton label="Go to signup" onPress={() => router.replace('/signup')} />
+              <PrimaryButton label="Go to signup" style={styles.button} onPress={() => router.replace('/signup')} />
             </View>
           )}
-        </ScrollView>
+        </Card>
+        </AppLayout>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#f6f8f7' },
-  content: { flexGrow: 1, padding: 24, maxWidth: 650, width: '100%', alignSelf: 'center', justifyContent: 'center' },
-  back: { alignSelf: 'flex-start', paddingVertical: 12, marginBottom: 24 },
-  link: { color: '#146c73', fontSize: 16, fontWeight: '600' },
-  eyebrow: { color: '#146c73', fontSize: 12, fontWeight: '700', letterSpacing: 1 },
-  title: { color: '#172b2b', fontSize: 34, fontWeight: '700', marginTop: 12 },
-  description: { color: '#5a6e6b', fontSize: 16, lineHeight: 24 },
-  form: { gap: 12, marginTop: 28 },
-  label: { color: '#172b2b', fontSize: 15, fontWeight: '600' },
-  input: { backgroundColor: '#fff', borderWidth: 1, borderColor: '#cbdad6', borderRadius: 14, padding: 16, color: '#172b2b', fontSize: 16 },
-  feedback: { color: '#5a6e6b', lineHeight: 20 },
+  safe: { flex: 1, backgroundColor: '#F4F8FB' },
+  content: { paddingBottom: 20 },
+  card: { width: 'auto', marginHorizontal: 4, marginTop: 8 },
+  back: { alignSelf: 'flex-start', marginBottom: 12 },
+  link: { color: '#005A9C', fontSize: 13, lineHeight: 18, textDecorationLine: 'underline' },
+  title: { color: '#142334', fontSize: 22, lineHeight: 27, fontWeight: '700' },
+  description: { color: '#142334', fontSize: 14, lineHeight: 19 },
+  form: { gap: 10, marginTop: 10 },
+  label: { color: '#142334', fontSize: 14, fontWeight: '700', marginTop: 4 },
+  feedback: { color: '#52647A', fontSize: 13, lineHeight: 18 },
+  button: { alignSelf: 'flex-start' },
+  resend: { alignSelf: 'flex-start', paddingVertical: 3 },
+  disabled: { opacity: 0.65 },
 });

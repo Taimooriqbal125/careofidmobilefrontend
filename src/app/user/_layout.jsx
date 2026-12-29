@@ -5,9 +5,11 @@ import { CustomerSessionStatus } from '@/components/CustomerSessionStatus';
 export default function CustomerLayout() {
   const session = useSelector((state) => state.customerSession);
   if (session.status === 'restoring' || session.status === 'error') return <CustomerSessionStatus status={session.status} />;
-  if (!session.authenticated) return <Redirect href="/login" />;
+  if (!session.authenticated) return <Redirect href={session.passwordChanged ? '/password-changed' : '/login'} />;
   return <Stack screenOptions={{ headerShown: false }}>
     <Stack.Screen name="dashboard" />
+    <Stack.Screen name="create-coid" />
+    <Stack.Screen name="claim-coid" />
     <Stack.Screen name="destinations" />
     <Stack.Screen name="activity" />
     <Stack.Screen name="profile" />

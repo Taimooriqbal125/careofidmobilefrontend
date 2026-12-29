@@ -1,18 +1,50 @@
-import { useEffect, useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useState } from 'react';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, StyleSheet, Text } from 'react-native';
+import { router, useFocusEffect } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ExternalLink } from '@/components/external-link';
+import { AppLayout, Card } from '@/components/AppLayout';
 import { getCustomerCoid } from '@/services/api/customer-coid';
+import { getCustomerGeneration } from '@/services/auth/customer-session';
 import { CustomerCoidRequests } from '@/components/CustomerCoidRequests';
 
-const footer = [[['About','/about'],['Contact','/contact'],['Terms','/terms'],['Privacy','/privacy'],['Account deletion','/account-deletion']],[['COID Policy','/coid-policy'],['Report infringement','/report-infringement'],['Administrator','/admin']]];
 export default function CoidChangeRequestScreen() {
   const [coid, setCoid] = useState(undefined);
-  useEffect(() => { let active = true; getCustomerCoid().then((value) => { if (active) setCoid(value); }).catch(() => { if (active) setCoid(null); }); return () => { active = false; }; }, []);
-  return <SafeAreaView style={styles.safe} edges={['top']}><KeyboardAvoidingView style={styles.safe} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}><ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-    <View style={styles.header}><Text style={styles.brand}>CareOfID</Text></View>
-    {coid === undefined ? <View style={styles.card}><ActivityIndicator color="#0866D9" /></View> : <CustomerCoidRequests coid={coid} />}
-    <View style={styles.footer}>{footer.map((row,index)=><View key={index} style={styles.row}>{row.map(([label,path])=><ExternalLink key={label} href={`https://careofid.com${path}`} style={styles.footerLink}>{label}</ExternalLink>)}</View>)}<Text style={styles.copyright}>{String.fromCharCode(169)} 2026 CareOfID{String.fromCharCode(8482)}</Text></View>
-  </ScrollView></KeyboardAvoidingView></SafeAreaView>;
+  const [error, setError] = useState('');
+  const [attempt, setAttempt] = useState(0);
+  useFocusEffect(useCallback(() => {
+    void attempt; // Re-run the focused request after an explicit retry.
+    let active = true;
+    const generation = getCustomerGeneration();
+    setCoid(undefined); setError('');
+    getCustomerCoid().then(value => {
+      if (active && generation === getCustomerGeneration()) setCoid(value);
+    }).catch(() => {
+      if (active && generation === getCustomerGeneration()) setError('Could not load your COID. Please try again.');
+    });
+    return () => { active = false; };
+  }, [attempt]));
+
+  return <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
+    <KeyboardAvoidingView style={styles.safe} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+      <AppLayout header="none" scrollable contentContainerStyle={styles.content}>
+        {error ? <Card style={styles.card}>
+          <Text accessibilityRole="alert" style={styles.error}>{error}</Text>
+          <Text accessibilityRole="button" style={styles.link} onPress={() => setAttempt(value => value + 1)}>Retry</Text>
+        </Card> : coid === undefined ? <Card style={styles.card}>
+          <ActivityIndicator accessibilityLabel="Loading your COID" color="#0866D9" />
+        </Card> : coid ? <CustomerCoidRequests coid={coid} /> : <Card style={styles.card}>
+          <Text style={styles.text}>Create a COID before requesting a change.</Text>
+          <Text accessibilityRole="link" style={styles.link} onPress={() => router.replace('/user/create-coid')}>Create your COID</Text>
+        </Card>}
+      </AppLayout>
+    </KeyboardAvoidingView>
+  </SafeAreaView>;
 }
-const styles=StyleSheet.create({safe:{flex:1,backgroundColor:'#F4F8FB'},content:{flexGrow:1,paddingBottom:20},header:{height:35,backgroundColor:'#fff',borderBottomWidth:1,borderBottomColor:'#D0D2D4',justifyContent:'center',paddingHorizontal:9,marginBottom:8},brand:{color:'#142334',fontSize:15,fontWeight:'800'},card:{marginHorizontal:2,marginTop:8,padding:13,backgroundColor:'#fff',borderWidth:1,borderColor:'#D0D1D8',borderRadius:12,alignItems:'center'},footer:{alignItems:'center',marginTop:26,paddingHorizontal:8,gap:7},row:{flexDirection:'row',justifyContent:'center',flexWrap:'wrap',columnGap:15,rowGap:5},footerLink:{color:'#005A9C',fontSize:12,lineHeight:18,textDecorationLine:'underline'},copyright:{color:'#475569',fontSize:12,lineHeight:18}});
+const styles = StyleSheet.create({
+  safe: { flex: 1, backgroundColor: '#F4F8FB' },
+  content: { paddingBottom: 20 },
+  card: { width: 'auto', marginHorizontal: 4, marginTop: 8, gap: 10 },
+  text: { color: '#142334', fontSize: 14 },
+  link: { color: '#005A9C', textDecorationLine: 'underline', fontSize: 13 },
+  error: { color: '#B91C1C', fontSize: 13, lineHeight: 18 },
+});

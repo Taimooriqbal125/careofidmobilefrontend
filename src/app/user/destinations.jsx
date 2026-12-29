@@ -3,7 +3,7 @@ import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollVie
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { router } from 'expo-router';
-import { ExternalLink } from '@/components/external-link';
+import { Footer } from '@/components/AppLayout';
 import {
   getCustomerCoid,
   getCustomerDestinations,
@@ -54,7 +54,6 @@ export default function CustomerCoidScreen() {
   const [destinationLimit, setDestinationLimit] = useState(null);
   const [savedValues, setSavedValues] = useState({});
   const [draftValues, setDraftValues] = useState({});
-  const [selectedProviderIds, setSelectedProviderIds] = useState([]);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const active = useRef(false);
@@ -95,9 +94,6 @@ export default function CustomerCoidScreen() {
       setDestinationLimit(nextDestinations.limit);
       setSavedValues(values);
       setDraftValues(values);
-      setSelectedProviderIds(nextDestinations.items
-        .filter((item) => item.value.trim() !== '')
-        .map((item) => String(item.providerId)));
       setError('');
       setNotice(successNotice);
       setPhase('editing');
@@ -127,6 +123,11 @@ export default function CustomerCoidScreen() {
   const providerById = useMemo(
     () => new Map(providers.map((provider) => [String(provider.id), provider])),
     [providers],
+  );
+  const selectedProviderIds = useMemo(
+    () => providers.filter(provider => (draftValues[String(provider.id)] ?? '').trim() !== '')
+      .map(provider => String(provider.id)),
+    [providers, draftValues],
   );
   const selectedSet = useMemo(() => new Set(selectedProviderIds), [selectedProviderIds]);
   const hasChanges = providers.some((provider) => {
@@ -175,13 +176,7 @@ export default function CustomerCoidScreen() {
     try {
       await saveCustomerDestinations(items);
       if (!active.current || generation !== getCustomerGeneration()) return;
-      setNotice('Your destinations were saved. Refreshing the saved list...');
-      await readData({
-        loadingPhase: 'reloading',
-        failurePhase: 'reloadFailed',
-        failureMessage: 'Your destinations were saved, but the updated list could not be loaded. Refresh to continue.',
-        successNotice: 'Your destinations were saved.',
-      });
+      router.dismissTo('/user/dashboard');
     } catch (failure) {
       if (!active.current || generation !== getCustomerGeneration()) return;
       if (isUncertainFailure(failure)) {
@@ -220,7 +215,7 @@ export default function CustomerCoidScreen() {
           <View style={styles.card}>
             <View style={styles.topNav}>
               <Pressable accessibilityRole="link" onPress={() => router.replace('/user/dashboard')}><Text style={styles.link}>? Back to dashboard</Text></Pressable>
-              {coid?.value && <ExternalLink href={`https://careofid.com/${encodeURIComponent(coid.value)}`} style={styles.link}>View COID Profile</ExternalLink>}
+              {coid?.value && <Pressable accessibilityRole="link" onPress={() => router.push('/user/public-profile')}><Text style={styles.link}>View COID Profile</Text></Pressable>}
             </View>
             <Text style={styles.title}>Profile destinations</Text>
             <Text style={styles.description}>Your current COID limit is {destinationLimit ?? 'unlimited'} destinations. Social handles and up to three complete HTTPS website addresses all count toward this limit.</Text>
@@ -234,7 +229,7 @@ export default function CustomerCoidScreen() {
                   const id = String(provider.id);
                   return <View key={id} style={styles.fieldGroup}>
                     <Text style={styles.label}>{provider.displayName}</Text>
-                    <TextInput accessibilityLabel={provider.displayName} autoCapitalize="none" autoCorrect={false} editable={canEdit && canManageDestinations} maxLength={provider.slug === 'linkedin' ? 108 : 100} onChangeText={(value) => updateDestination(id, value)} placeholder={provider.slug === 'linkedin' ? 'in/username or company/company-name' : 'username'} style={styles.input} value={draftValues[id] ?? ''} />
+                    <TextInput accessibilityLabel={provider.displayName} autoCapitalize="none" autoCorrect={false} editable={canEdit && canManageDestinations} maxLength={provider.slug === 'linkedin' ? 108 : 100} onChangeText={(value) => updateDestination(id, value)} placeholder={provider.slug === 'linkedin' ? 'in/username or company/company-name' : provider.slug === 'youtube' ? 'Enter YouTube channel handle' : `Enter ${provider.displayName} username`} placeholderTextColor="#7A8797" style={styles.input} value={draftValues[id] ?? ''} />
                     {provider.slug === 'linkedin' && <Text style={styles.help}>Use in/username for a personal profile or company/company-name for a company page.</Text>}
                   </View>;
                 })}
@@ -242,7 +237,7 @@ export default function CustomerCoidScreen() {
                   const id = String(provider.id);
                   return <View key={id} style={styles.fieldGroup}>
                     <Text style={styles.label}>Website {index + 1}</Text>
-                    <TextInput accessibilityLabel={`Website ${index + 1}`} autoCapitalize="none" autoCorrect={false} editable={canEdit && canManageDestinations} maxLength={500} onChangeText={(value) => updateDestination(id, value)} placeholder="https://example.com/complete-address" style={styles.input} value={draftValues[id] ?? ''} />
+                    <TextInput accessibilityLabel={`Website ${index + 1}`} autoCapitalize="none" autoCorrect={false} editable={canEdit && canManageDestinations} maxLength={500} onChangeText={(value) => updateDestination(id, value)} placeholder="https://example.com/complete-address" placeholderTextColor="#7A8797" style={styles.input} value={draftValues[id] ?? ''} />
                   </View>;
                 })}
                 <Pressable accessibilityRole="button" onPress={saveDestinations} disabled={!canEdit || !canManageDestinations || !hasChanges} style={[styles.saveButton, (!canEdit || !canManageDestinations || !hasChanges) && styles.disabled]}><Text style={styles.saveText}>{phase === 'saving' ? 'Saving...' : 'Save destinations'}</Text></Pressable>
@@ -250,11 +245,7 @@ export default function CustomerCoidScreen() {
               </View>
             </>}
           </View>
-          <View style={styles.footer}>
-            <View style={styles.footerRow}>{[['About','https://careofid.com/about'],['Contact','https://careofid.com/contact'],['Terms','https://careofid.com/terms'],['Privacy','https://careofid.com/privacy'],['Account deletion','https://careofid.com/account-deletion']].map(([label,href])=><ExternalLink key={label} href={href} style={styles.footerLink}>{label}</ExternalLink>)}</View>
-            <View style={styles.footerRow}>{[['COID Policy','https://careofid.com/coid-policy'],['Report infringement','https://careofid.com/report-infringement'],['Administrator','https://careofid.com/admin']].map(([label,href])=><ExternalLink key={label} href={href} style={styles.footerLink}>{label}</ExternalLink>)}</View>
-            <Text style={styles.copyright}>{String.fromCharCode(169)} 2026 CareOfID{String.fromCharCode(8482)}</Text>
-          </View>
+          <Footer />
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>

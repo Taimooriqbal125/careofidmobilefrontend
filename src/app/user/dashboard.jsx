@@ -3,15 +3,11 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useFocusEffect } from 'expo-router';
 
-import { ExternalLink } from '@/components/external-link';
-import { getCustomerCoid } from '@/services/api/customer-coid';
+import { Footer } from '@/components/AppLayout';
+import { getCustomerProfile } from '@/services/api/customer-profile';
 import { getCustomerGeneration, signOutCustomer } from '@/services/auth/customer-session';
 import { clearProfileTransfer } from '@/services/profile/profile-transfer';
 
-const footerRows = [
-  [ ['About', 'https://careofid.com/about'], ['Contact', 'https://careofid.com/contact'], ['Terms', 'https://careofid.com/terms'], ['Privacy', 'https://careofid.com/privacy'], ['Account deletion', 'https://careofid.com/account-deletion'] ],
-  [ ['COID Policy', 'https://careofid.com/coid-policy'], ['Report infringement', 'https://careofid.com/report-infringement'], ['Administrator', 'https://careofid.com/admin'] ],
-];
 
 function DashboardLink({ children, onPress, danger = false }) {
   return <View style={styles.listItem}><Text style={styles.bullet}>•</Text><Pressable accessibilityRole="link" onPress={onPress}><Text style={[styles.link, styles.linkEmphasis, danger && styles.danger]}>{children}</Text></Pressable></View>;
@@ -30,8 +26,11 @@ export default function DashboardScreen() {
     const generation = getCustomerGeneration();
     setLoading(true);
     setError(false);
-    getCustomerCoid().then((result) => {
-      if (active && generation === getCustomerGeneration()) setCoid(result);
+    getCustomerProfile().then((profile) => {
+      if (profile.coid !== null && (typeof profile.coid !== 'string' || !profile.coid.trim())) {
+        throw new Error('Invalid profile COID');
+      }
+      if (active && generation === getCustomerGeneration()) setCoid(profile.coid);
     }).catch(() => {
       if (active && generation === getCustomerGeneration()) setError(true);
     }).finally(() => {
@@ -51,16 +50,21 @@ export default function DashboardScreen() {
       <View style={styles.card}>
         <Text style={styles.title}>Your dashboard</Text>
         <View style={styles.banner}>
-          <Text style={styles.bannerText}><Text style={styles.bold}>Your COID:</Text> {loading ? 'Loading…' : error ? 'Unavailable' : coid?.value || 'Not yet assigned'}</Text>
+          <Text style={styles.bannerText}><Text style={styles.bold}>Your COID:</Text> {loading ? 'Loading…' : error ? 'Unavailable' : coid || 'Not yet assigned'}</Text>
           {loading && <ActivityIndicator size="small" color="#14532D" />}
         </View>
         {error && <Pressable accessibilityRole="button" onPress={() => setAttempt((value) => value + 1)}><Text style={styles.link}>Retry</Text></Pressable>}
-        <View style={styles.primaryList}>
+        {!loading && !error && <View style={styles.primaryList}>
+          {coid === null ? <>
+            <DashboardLink onPress={() => router.push('/user/create-coid')}>Create your COID</DashboardLink>
+            <DashboardLink onPress={() => router.push('/user/claim-coid')}>Claim an existing COID</DashboardLink>
+          </> : <>
           <DashboardLink onPress={() => router.push('/user/edit-profile')}>Update profile</DashboardLink>
           <DashboardLink onPress={() => router.push('/user/destinations')}>Manage provider handles</DashboardLink>
           <DashboardLink onPress={() => router.push('/user/coid-change-request')}>Request COID change</DashboardLink>
           <DashboardLink onPress={() => router.push('/user/public-profile')}>View COID Profile</DashboardLink>
-        </View>
+          </>}
+        </View>}
         <Text style={styles.section}>Plan</Text>
         <Text style={styles.plan}>Free plan</Text>
         <Pressable accessibilityRole="link" onPress={() => router.push('/user/subscription')}><Text style={[styles.link, styles.linkEmphasis]}>View CareOfID Plus</Text></Pressable>
@@ -72,10 +76,7 @@ export default function DashboardScreen() {
           <DashboardLink danger onPress={() => router.push('/user/delete-account')}>Delete my account</DashboardLink>
         </View>
       </View>
-      <View style={styles.footer}>
-        {footerRows.map((row, index) => <View key={index} style={styles.footerRow}>{row.map(([label, href]) => <ExternalLink key={label} href={href} style={styles.footerLink}>{label}</ExternalLink>)}</View>)}
-        <Text style={styles.copyright}>© 2026 CareOfID™</Text>
-      </View>
+      <Footer />
     </ScrollView>
   </SafeAreaView>;
 }

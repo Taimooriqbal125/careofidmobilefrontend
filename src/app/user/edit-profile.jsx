@@ -4,7 +4,7 @@ import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollVie
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import * as ImagePicker from 'expo-image-picker';
-import { ExternalLink } from '@/components/external-link';
+import { Footer } from '@/components/AppLayout';
 import { prepareProfileImage } from '@/services/profile/profile-image';
 import { getCustomerProfile, updateCustomerProfile, uploadCustomerProfileImage } from '@/services/api/customer-profile';
 import { getCustomerGeneration } from '@/services/auth/customer-session';
@@ -74,7 +74,7 @@ export default function EditProfileScreen() {
       const profile = await getCustomerProfile();
       if (!active.current || generation !== getCustomerGeneration()) return;
       setSavedProfile(profile);
-      router.replace('/user/profile');
+      router.dismissTo('/user/dashboard');
     } catch {
       if (active.current && generation === getCustomerGeneration()) {
         setPhase('reloadFailed');
@@ -146,11 +146,7 @@ export default function EditProfileScreen() {
               </View>
             </View>
           )}
-          <View style={styles.footer}>
-            <View style={styles.footerRow}>{[['About','https://careofid.com/about'],['Contact','https://careofid.com/contact'],['Terms','https://careofid.com/terms'],['Privacy','https://careofid.com/privacy'],['Account deletion','https://careofid.com/account-deletion']].map(([label,href])=><ExternalLink key={label} href={href} style={styles.footerLink}>{label}</ExternalLink>)}</View>
-            <View style={styles.footerRow}>{[['COID Policy','https://careofid.com/coid-policy'],['Report infringement','https://careofid.com/report-infringement'],['Administrator','https://careofid.com/admin']].map(([label,href])=><ExternalLink key={label} href={href} style={styles.footerLink}>{label}</ExternalLink>)}</View>
-            <Text style={styles.copyright}>{String.fromCharCode(169)} 2026 CareOfID{String.fromCharCode(8482)}</Text>
-          </View>
+          <Footer />
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>

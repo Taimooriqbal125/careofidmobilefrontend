@@ -6,7 +6,7 @@ import { useSelector } from 'react-redux';
 import { AppLayout, Card, PrimaryButton } from '@/components/AppLayout';
 import { Field } from '@/components/AdminCoidFields';
 import { RecoveryCodes } from '@/components/RecoveryCodes';
-import { regenerateAdminRecoveryCodes } from '@/services/api/admin-auth';
+import { regenerateAdminRecoveryCodes } from '@/services/api/admin-mfa';
 import { getAdminGeneration } from '@/services/auth/admin-session';
 
 function RecoveryForm() {

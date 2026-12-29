@@ -1,4 +1,3 @@
-import { formatTimestamp } from '@/utils/format-timestamp';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { router } from 'expo-router';
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -180,15 +179,31 @@ export function CustomerCoidRequests({ coid }) {
         <Pressable accessibilityRole="link" onPress={() => router.replace('/user/dashboard')}><Text style={styles.link}>{String.fromCharCode(8592)} Dashboard</Text></Pressable>
         <Text style={styles.pageTitle}>Request a COID change</Text>
         <Text style={styles.description}>The requested COID must be available and an administrator must approve the change.</Text>
-        {requestPhase === 'loading' ? <ActivityIndicator color="#0866D9" /> : requestPhase === 'error' ? <><Text style={styles.error}>{loadError}</Text><Pressable onPress={refreshStatus}><Text style={styles.link}>Retry</Text></Pressable></> : changeState?.pending ? <View style={styles.form}><Text style={styles.label}>Request pending</Text><Text style={styles.value}>{changeState.pending.requestedCoid}</Text><Text style={styles.help}>Submitted {formatTimestamp(changeState.pending.submittedAt)}</Text></View> : coid.status === 'active' ? <View style={styles.form}>
+        {!!notice && <Text accessibilityLiveRegion="polite" style={styles.success}>{notice}</Text>}
+        {!!submitError && <Text accessibilityRole="alert" style={styles.error}>{submitError}</Text>}
+        {requestPhase === 'loading' ? <ActivityIndicator color="#0866D9" /> : requestPhase === 'error' ? <><Text style={styles.error}>{loadError}</Text><Pressable onPress={refreshStatus}><Text style={styles.link}>Retry</Text></Pressable></> : changeState?.pending ? <View style={styles.pending}>
+          <Text style={styles.requestText}><Text style={styles.bold}>Pending request:</Text> {changeState.pending.requestedCoid}</Text>
+          <Text style={styles.requestText}><Text style={styles.bold}>Submitted:</Text> {changeState.pending.submittedAt} UTC</Text>
+          <Text style={styles.requestText}>{changeState.pending.reason}</Text>
+        </View> : coid.status === 'active' ? <View style={styles.form}>
           <Text style={styles.label}>Requested new COID</Text>
           <TextInput accessibilityLabel="Requested new COID" autoCapitalize="none" autoCorrect={false} editable={!isBusy} maxLength={32} placeholder="your-new-coid" onChangeText={(value) => { setRequestedCoid(value); setSubmitError(''); }} style={styles.input} value={requestedCoid} />
           <Text style={styles.label}>Reason for change</Text>
           <TextInput accessibilityLabel="Reason for change" editable={!isBusy} maxLength={1000} multiline placeholder="Explain why you are requesting this change." onChangeText={(value) => { setChangeReason(value); setSubmitError(''); }} style={[styles.input, styles.multiline]} textAlignVertical="top" value={changeReason} />
-          {!!submitError && <Text accessibilityRole="alert" style={styles.error}>{submitError}</Text>}
-          {!!notice && <Text style={styles.help}>{notice}</Text>}
           <Pressable accessibilityRole="button" onPress={submitChangeRequest} disabled={isBusy} style={[styles.submit, isBusy && styles.disabled]}><Text style={styles.submitText}>{submitting ? 'Submitting...' : 'Submit request'}</Text></Pressable>
         </View> : <Text style={styles.help}>A COID change can only be requested while your COID is active.</Text>}
+        {requestPhase === 'ready' && !!changeState?.history?.length && <>
+          <Text style={styles.historyTitle}>Request history</Text>
+          {changeState.history.map((item, index) => <View key={item.requestedCoid + ':' + item.submittedAt + ':' + index} style={styles.historyRow}>
+            <Text style={styles.historyBullet}>{'\u2022'}</Text>
+            <View style={styles.historyBody}>
+              <Text style={[styles.requestText, styles.bold]}>{item.requestedCoid} · {item.status}</Text>
+              <Text style={styles.requestText}>Submitted {item.submittedAt} UTC</Text>
+              {!!item.processedAt && <Text style={styles.requestText}>Decided {item.processedAt} UTC</Text>}
+              {!!item.decisionReason && <Text style={styles.requestText}>{item.decisionReason}</Text>}
+            </View>
+          </View>)}
+        </>}
       </View>
 
     </View>;
@@ -207,13 +222,21 @@ export function CustomerCoidRequests({ coid }) {
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: '#F4F8FB' },
+  page: { backgroundColor: '#F4F8FB', marginTop: 8 },
   header: { height: 35, backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#D0D2D4', justifyContent: 'center', paddingHorizontal: 9, marginBottom: 8 },
   brand: { color: '#142334', fontSize: 15, fontWeight: '800' },
-  card: { marginHorizontal: 2, padding: 13, backgroundColor: '#fff', borderWidth: 1, borderColor: '#D0D1D8', borderRadius: 12, shadowColor: '#64748b', shadowOpacity: 0.1, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 2 },
+  card: { marginHorizontal: 4, padding: 13, backgroundColor: '#fff', borderWidth: 1, borderColor: '#D0D1D8', borderRadius: 12, shadowColor: '#64748b', shadowOpacity: 0.1, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 2 },
   link: { color: '#005A9C', fontSize: 13, lineHeight: 19, textDecorationLine: 'underline' },
   pageTitle: { color: '#142334', fontSize: 22, lineHeight: 27, fontWeight: '700', marginTop: 10, marginBottom: 7 },
   description: { color: '#142334', fontSize: 13, lineHeight: 19, marginBottom: 15 },
+  success: { backgroundColor: '#EDFEF4', borderLeftWidth: 4, borderLeftColor: '#1C643E', borderRadius: 5, paddingHorizontal: 12, paddingVertical: 9, color: '#14532D', fontSize: 13, lineHeight: 17, marginBottom: 11 },
+  pending: { borderLeftWidth: 4, borderLeftColor: '#142334', borderRadius: 4, paddingHorizontal: 12, paddingVertical: 10 },
+  requestText: { color: '#142334', fontSize: 13, lineHeight: 16 },
+  bold: { fontWeight: '700' },
+  historyTitle: { color: '#142334', fontSize: 17, lineHeight: 22, fontWeight: '700', marginTop: 14, marginBottom: 12 },
+  historyRow: { flexDirection: 'row', marginBottom: 14 },
+  historyBullet: { color: '#142334', fontSize: 13, lineHeight: 16, width: 17, paddingLeft: 4 },
+  historyBody: { flex: 1 },
   section: { gap: 12, marginTop: 8 },
   sectionTitle: { color: '#142334', fontSize: 20, fontWeight: '700' },
   form: { gap: 12 },
