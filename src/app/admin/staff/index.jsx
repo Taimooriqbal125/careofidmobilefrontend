@@ -1,9 +1,10 @@
 import { HeaderKeyboardAvoidingView } from '@/components/HeaderKeyboardAvoidingView';
+import { AppLayout, Card, PrimaryButton, PublicInput } from '@/components/AppLayout';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useCallback, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSelector } from 'react-redux';
-import { AppButton } from '@/components/AppButton';
 import { listAdministrators } from '@/services/api/admin-staff';
 import { getAdminGeneration } from '@/services/auth/admin-session';
 
@@ -13,10 +14,14 @@ export default function StaffListScreen() {
   useFocusEffect(useCallback(() => { let active = true; Promise.resolve().then(() => { if (active) load(1, searchRef.current); }); return () => { active = false; sequence.current += 1; }; }, [load]));
   if (role !== 'superadmin') return <Text style={styles.error}>Superadministrator access is required.</Text>;
   function search() { const q = query.trim(); searchRef.current = q; setSubmitted(q); load(1, q); }
-  return <HeaderKeyboardAvoidingView><FlatList keyboardShouldPersistTaps="handled" data={result.rows} keyExtractor={(item) => String(item.id)} contentContainerStyle={styles.content} onRefresh={() => load(1, submitted)} refreshing={result.loaded && result.loading}
-    ListHeaderComponent={<><Text style={styles.title}>{kind === 'staff' ? 'Staff' : 'Superadministrators'}</Text><Text style={styles.help}>Search by name or email.</Text><Text style={styles.label}>Search administrators</Text><TextInput accessibilityLabel="Search administrators" value={query} onChangeText={setQuery} onSubmitEditing={search} placeholder="Enter name or email" placeholderTextColor="#5a6e6b" style={styles.input} /><AppButton label="Search" secondary onPress={search} /><AppButton label={kind === 'staff' ? 'Create staff account' : 'Create superadministrator'} onPress={() => router.push({ pathname: '/admin/staff/new', params: { kind } })} />{result.loading && !result.loaded && <ActivityIndicator color="#146c73" />}{!!result.error && <View style={styles.card}><Text accessibilityRole="alert" style={styles.error}>{result.error}</Text><AppButton label="Retry" onPress={() => load(result.page ? result.page + 1 : 1, submitted)} /></View>}{result.loaded && <Text style={styles.help}>{result.total} accounts</Text>}</>}
-    ListEmptyComponent={result.loaded && !result.loading && !result.error ? <Text style={styles.help}>No accounts found.</Text> : null}
-    ListFooterComponent={result.page * result.perPage < result.total && !result.error ? <AppButton label={result.loading ? 'Loading...' : 'Load more'} disabled={result.loading} onPress={() => load(result.page + 1, submitted)} /> : null}
-    renderItem={({ item }) => <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/admin/staff/[id]', params: { id: String(item.id), kind } })} style={styles.card}><Text style={styles.name}>{item.displayName}</Text><Text style={styles.help}>{item.email}</Text><Text style={styles.help}>{item.role} · {item.status} · MFA {item.mfaEnabled ? 'enabled' : 'not enrolled'}</Text></Pressable>} /></HeaderKeyboardAvoidingView>;
+  return <SafeAreaView style={styles.safe} edges={['bottom']}><HeaderKeyboardAvoidingView><AppLayout header="none" scrollable><Card style={styles.main}>
+<View style={styles.top}><Text style={styles.link} onPress={()=>router.dismissTo('/admin')}>← Administrator dashboard</Text><PrimaryButton label="Create staff account" onPress={()=>router.push({pathname:'/admin/staff/new',params:{kind}})}/></View>
+<Text style={styles.title}>Manage Admins and Viewers</Text><Text style={styles.label}>Email or display name</Text><PublicInput value={query} onChangeText={setQuery} onSubmitEditing={search} accessibilityLabel="Email or display name"/><PrimaryButton label="Search" style={{marginTop:8}} onPress={search} disabled={result.loading}/>
+{result.loading&&<ActivityIndicator color="#0866D9"/>}{!!result.error&&<Text style={styles.error} onPress={()=>load(1,submitted)}>{result.error} Retry</Text>}
+{result.loaded&&!result.loading&&!result.rows.length&&<Text style={styles.help}>No matching staff accounts.</Text>}
+{result.rows.map(item=><Pressable key={item.id} style={styles.card} onPress={()=>router.push({pathname:'/admin/staff/[id]',params:{id:String(item.id),kind}})}><Text style={styles.name}>{item.email}</Text><Text style={styles.help}>{item.displayName} · {item.role} · {item.status} · MFA {item.mfaEnabled ? 'enabled' : 'pending'}</Text></Pressable>)}
+{result.page*result.perPage<result.total&&<PrimaryButton label="Load more" disabled={result.loading} onPress={()=>load(result.page+1,submitted)}/>}
+</Card></AppLayout></HeaderKeyboardAvoidingView></SafeAreaView>;
 }
-const styles = StyleSheet.create({ content: { padding: 24, gap: 14, maxWidth: 650, width: '100%', alignSelf: 'center' }, title: { color: '#172b2b', fontSize: 28, fontWeight: '700' }, help: { color: '#5a6e6b', lineHeight: 22 }, label: { color: '#5a6e6b' }, input: { backgroundColor: '#fff', borderWidth: 1, borderColor: '#cbdad6', borderRadius: 12, padding: 14, color: '#172b2b' }, card: { backgroundColor: '#fff', borderRadius: 18, padding: 20, gap: 7 }, name: { color: '#146c73', fontSize: 18, fontWeight: '700' }, error: { color: '#a22', padding: 12 } });
+const styles=StyleSheet.create({safe:{flex:1,backgroundColor:'#F4F8FB'},main:{width:'auto',marginHorizontal:3,marginTop:8},top:{flexDirection:'row',justifyContent:'space-between',gap:8,alignItems:'flex-start'},title:{fontSize:22,lineHeight:27,fontWeight:'700',color:'#142334',marginTop:14},label:{fontSize:14,fontWeight:'700',color:'#142334',marginTop:14,marginBottom:5},link:{fontSize:13,color:'#005A9C',textDecorationLine:'underline'},help:{fontSize:14,color:'#142334',lineHeight:19,marginTop:14},card:{borderWidth:1,borderColor:'#D0D1D8',padding:10,borderRadius:10,marginTop:8},name:{fontSize:14,fontWeight:'700',color:'#005A9C'},buttons:{flexDirection:'row',gap:16,marginTop:5},error:{fontSize:13,color:'#B91C1C',marginTop:10}});
+

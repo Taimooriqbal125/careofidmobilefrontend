@@ -33,6 +33,24 @@ const sections = [
   },
 ];
 
+const superadminSections = [
+  {
+    title: 'Billing',
+    links: [
+      ['Payments and subscriptions', null],
+      ['Review refund requests', null],
+    ],
+  },
+  {
+    title: 'System administration',
+    links: [
+      ['Pilot invitations', '/admin/pilot-invitations'],
+      ['Manage Admins and Viewers', { pathname: '/admin/staff', params: { kind: 'staff' } }],
+      ['Free destination limit', '/admin/free-destination-limit'],
+    ],
+  },
+];
+
 function DashboardSection({ title, links, onSignOut, signingOut }) {
   return (
     <View style={styles.section}>
@@ -40,7 +58,8 @@ function DashboardSection({ title, links, onSignOut, signingOut }) {
       {links.map(([label, route]) => (
         <View key={label} style={styles.linkRow}>
           <View style={styles.bullet} />
-          <Pressable accessibilityRole="link" onPress={() => router.push(route)}>
+          <Pressable accessibilityRole="link" disabled={!route} accessibilityState={{ disabled: !route }}
+            onPress={() => { if (route) router.push(route); }}>
             <Text style={styles.link}>{label}</Text>
           </Pressable>
         </View>
@@ -58,7 +77,11 @@ function DashboardSection({ title, links, onSignOut, signingOut }) {
 }
 
 export default function AdminDashboardScreen() {
-  const admin = useSelector((state) => state.adminSession.admin);
+  const session = useSelector((state) => state.adminSession);
+  const admin = session.admin;
+  const visibleSections = session.authenticated && admin?.role === 'superadmin'
+    ? [...sections.slice(0, 2), ...superadminSections, ...sections.slice(2)]
+    : sections;
   const { signingOut, signOut } = useAdminSignOut();
 
   return (
@@ -70,7 +93,7 @@ export default function AdminDashboardScreen() {
           </Text>
           <Text style={styles.title}>Administrator dashboard</Text>
           <View style={styles.sections}>
-            {sections.map((section) => (
+            {visibleSections.map((section) => (
               <DashboardSection
                 key={section.title}
                 {...section}

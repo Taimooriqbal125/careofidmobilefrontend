@@ -1,4 +1,5 @@
 import { HeaderKeyboardAvoidingView } from '@/components/HeaderKeyboardAvoidingView';
+import { StaffAccountForm } from '@/components/StaffAccountForm';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -9,7 +10,15 @@ import { getAdministrator, promoteStaff, resetAdministratorMfa, updateStaff } fr
 import { getAdminGeneration } from '@/services/auth/admin-session';
 import { formatTimestamp } from '@/utils/format-timestamp';
 
-export default function AdministratorDetail() {
+export default function AdministratorDetailScreen() {
+  const params = useLocalSearchParams();
+  const id = typeof params.id === 'string' && /^[1-9]\d*$/.test(params.id) ? Number(params.id) : 0;
+  if (params.kind === 'superadmins') return <AdministratorDetail />;
+  if (!Number.isSafeInteger(id) || id < 1) return <Text>Invalid staff account.</Text>;
+  return <StaffAccountForm key={id} id={id} />;
+}
+
+function AdministratorDetail() {
   const params = useLocalSearchParams(); const id = Number(params.id); const kind = params.kind === 'superadmins' ? 'superadmins' : 'staff'; const admin = useSelector((state) => state.adminSession.admin); const allowed = admin?.role === 'superadmin';
   const [account, setAccount] = useState(null); const [mode, setMode] = useState(''); const [name, setName] = useState(''); const [staffRole, setStaffRole] = useState('viewer'); const [status, setStatus] = useState('active'); const [newPassword, setNewPassword] = useState(''); const [password, setPassword] = useState(''); const [reason, setReason] = useState(''); const [error, setError] = useState(''); const [notice, setNotice] = useState(''); const [loading, setLoading] = useState(true); const [busy, setBusy] = useState(false); const [uncertain, setUncertain] = useState(false); const sequence = useRef(0); const lock = useRef(false);
   const load = useCallback(async () => { if (!allowed || !Number.isSafeInteger(id) || id < 1) { setLoading(false); return; } const seq = ++sequence.current; const generation = getAdminGeneration(); setLoading(true); setError(''); try { const item = await getAdministrator(kind, id); if (seq === sequence.current && generation === getAdminGeneration()) setAccount(item); } catch { if (seq === sequence.current && generation === getAdminGeneration()) { setAccount(null); setError('Could not load this administrator. The account may have changed role or become unavailable.'); } } finally { if (seq === sequence.current && generation === getAdminGeneration()) setLoading(false); } }, [allowed, id, kind]);

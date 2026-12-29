@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react';
-import { router } from 'expo-router';
+import { useEffect, useRef, useState } from 'react';
+import { router, useLocalSearchParams } from 'expo-router';
 import {
   Pressable,
   StyleSheet,
@@ -12,8 +12,17 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppLayout, Card, PrimaryButton } from '@/components/AppLayout';
 import { ExternalLink } from '@/components/external-link';
 import { resendSignupVerification, signupCustomer } from '@/services/api/customer-auth';
+import { registrationPolicy, validateInvitation } from '@/services/api/pilot-invitations';
 
 export default function SignupScreen() {
+  const params = useLocalSearchParams();
+  const invitationToken = typeof params.invite === 'string' ? params.invite : null;
+  const [signupPolicy, setSignupPolicy] = useState(null);
+  useEffect(() => {
+    let active = true;
+    registrationPolicy().then(result => { if (active) setSignupPolicy(result); }).catch(() => {});
+    return () => { active = false; };
+  }, []);
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
@@ -45,8 +54,16 @@ export default function SignupScreen() {
     setError('');
     let accepted = false;
     try {
+      const policy = await registrationPolicy();
+      setSignupPolicy(policy);
+      if (policy.invitationOnly && !invitationToken) {
+        setError('Registration requires an invitation. Please contact your administrator for an invitation link.');
+        return;
+      }
+      const validated = invitationToken ? await validateInvitation(email.trim(), invitationToken) : null;
+      const registrationEmail = validated ? validated.email : email.trim();
       const response = await signupCustomer({
-        email,
+        email: registrationEmail,
         password,
         // The current API requires passwordConfirmation. This screen intentionally
         // has no confirmation field, so submit the validated password for both.
@@ -54,7 +71,7 @@ export default function SignupScreen() {
         firstName,
         lastName,
         termsAccepted: terms,
-        invitationToken: null,
+        invitationToken,
       });
       if (response.status !== 202 || response.data?.success !== true || response.data?.data?.nextStep !== 'verify_email') {
         setError('We could not confirm the next step. Please try again.');
@@ -62,9 +79,11 @@ export default function SignupScreen() {
       }
       accepted = true;
       setPassword('');
-      router.replace({ pathname: '/verify-signup-email', params: { email: email.trim() } });
-    } catch {
-      setError('We could not submit your request. Please check your details and try again.');
+      router.replace({ pathname: '/verify-signup-email', params: { email: registrationEmail } });
+    } catch (failure) {
+      setError(failure.response?.data?.error?.code === 'invalid_invitation'
+        ? 'This invitation is unavailable. Please ask your administrator for a replacement.'
+        : failure.response?.data?.error?.message || 'We could not submit your request. Please check your details and try again.');
     } finally {
       if (!accepted) inFlight.current = false;
       setPending(false);
@@ -99,7 +118,9 @@ export default function SignupScreen() {
           <Card style={styles.card}>
             <Text style={styles.title}>Create your CareOfID account</Text>
             <Text style={styles.description}>
-              Register free, verify your email, then create your unique COID.
+              {signupPolicy?.invitationOnly
+                ? 'Registration requires an invitation. Open your invitation link, verify your email, then create your unique COID.'
+                : 'Register free, verify your email, then create your unique COID.'}
             </Text>
 
             <View style={styles.fieldGroup}>
