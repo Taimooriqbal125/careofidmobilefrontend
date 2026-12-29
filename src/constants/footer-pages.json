@@ -1,0 +1,1067 @@
+{
+  "terms": {
+    "title": "Terms of Service",
+    "blocks": [
+      {
+        "type": "p",
+        "segments": [
+          {
+            "text": "Effective August 9, 2026 \u00b7 Version 2026-08-09",
+            "bold": true,
+            "href": null
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "segments": [
+          {
+            "text": "These Terms govern access to CareOfID (\u201cCareOfID,\u201d \u201cwe,\u201d \u201cus,\u201d or \u201cour\u201d).",
+            "bold": false,
+            "href": null
+          }
+        ]
+      },
+      {
+        "type": "h2",
+        "segments": [
+          {
+            "text": "Platform identifiers",
+            "bold": false,
+            "href": null
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "segments": [
+          {
+            "text": "A COID is a revocable platform identifier, not property and not proof of identity, trademark ownership, endorsement or affiliation. CareOfID may reserve, restrict, suspend, rename, transfer or cancel a COID to enforce law, safety, these Terms or the COID Identifier Policy.",
+            "bold": false,
+            "href": null
+          }
+        ]
+      },
+      {
+        "type": "h2",
+        "segments": [
+          {
+            "text": "User responsibilities",
+            "bold": false,
+            "href": null
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "segments": [
+          {
+            "text": "You must provide accurate account information and may not impersonate others, mislead users, infringe intellectual-property or privacy rights, commit fraud, scrape the service, bypass limits or use CareOfID unlawfully. You are responsible for profile content and destinations you publish.",
+            "bold": false,
+            "href": null
+          }
+        ]
+      },
+      {
+        "type": "h2",
+        "segments": [
+          {
+            "text": "Complaints and enforcement",
+            "bold": false,
+            "href": null
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "segments": [
+          {
+            "text": "CareOfID may preserve evidence, temporarily restrict disputed material, request information, notify affected parties and act on a complaint. CareOfID is not a court and may require a settlement, court order or decision of a competent authority where competing rights require substantial legal analysis.",
+            "bold": false,
+            "href": null
+          }
+        ]
+      },
+      {
+        "type": "h2",
+        "segments": [
+          {
+            "text": "Service availability and responsibility",
+            "bold": false,
+            "href": null
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "segments": [
+          {
+            "text": "To the fullest extent permitted by applicable law, CareOfID is provided \u201cas is\u201d and \u201cas available,\u201d without a guarantee of uninterrupted operation, identifier availability, search placement or third-party destination availability. Verification confirms only the checks expressly stated by CareOfID and is not an endorsement. CareOfID is not responsible for content or services provided at third-party destinations. Nothing in these Terms excludes liability that cannot legally be excluded.",
+            "bold": false,
+            "href": null
+          }
+        ]
+      },
+      {
+        "type": "h2",
+        "segments": [
+          {
+            "text": "Governing law and contact",
+            "bold": false,
+            "href": null
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "segments": [
+          {
+            "text": "These Terms are governed by the laws of the State of Wisconsin, without regard to conflict-of-law principles, except where mandatory law provides otherwise. Legal notices may be sent by email to ",
+            "bold": false,
+            "href": null
+          },
+          {
+            "text": "info@careofid.com",
+            "bold": false,
+            "href": "mailto:info@careofid.com"
+          },
+          {
+            "text": " or through the ",
+            "bold": false,
+            "href": null
+          },
+          {
+            "text": "Contact CareOfID",
+            "bold": false,
+            "href": "/contact"
+          },
+          {
+            "text": " form.",
+            "bold": false,
+            "href": null
+          }
+        ]
+      }
+    ]
+  },
+  "coid-policy": {
+    "title": "COID Identifier Policy",
+    "blocks": [
+      {
+        "type": "p",
+        "segments": [
+          {
+            "text": "Effective August 9, 2026 \u00b7 Version 2026-08-09",
+            "bold": true,
+            "href": null
+          }
+        ]
+      },
+      {
+        "type": "h2",
+        "segments": [
+          {
+            "text": "First come, subject to rights",
+            "bold": false,
+            "href": null
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "segments": [
+          {
+            "text": "COIDs are generally made available on a first-come, first-served basis, but registration creates only a revocable licence to use the identifier on CareOfID. It does not override another party\u2019s trademark, identity or other legal rights.",
+            "bold": false,
+            "href": null
+          }
+        ]
+      },
+      {
+        "type": "h2",
+        "segments": [
+          {
+            "text": "Prohibited conduct",
+            "bold": false,
+            "href": null
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "segments": [
+          {
+            "text": "Do not register or use a COID to impersonate, falsely imply affiliation or endorsement, divert users through confusion, demand payment from a rights owner, disrupt another organization, or engage in a pattern of abusive registrations.",
+            "bold": false,
+            "href": null
+          }
+        ]
+      },
+      {
+        "type": "h2",
+        "segments": [
+          {
+            "text": "Rights review",
+            "bold": false,
+            "href": null
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "segments": [
+          {
+            "text": "CareOfID considers the complete context, including legitimate interests, trademark jurisdiction and services, prior use, profile content, logos, linked destinations, verification evidence and apparent bad faith. The complainant must provide evidence and certify that the report is accurate and authorized. The holder will ordinarily receive notice and an opportunity to respond unless urgent safety or legal concerns require temporary action.",
+            "bold": false,
+            "href": null
+          }
+        ]
+      },
+      {
+        "type": "h2",
+        "segments": [
+          {
+            "text": "Possible outcomes",
+            "bold": false,
+            "href": null
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "segments": [
+          {
+            "text": "CareOfID may take no action, request more evidence, add or remove verification, restrict visibility, suspend use, require renaming, reserve, transfer or cancel a COID. A complaint does not guarantee transfer. Complex disputes may require agreement of the parties or an enforceable decision from a competent authority.",
+            "bold": false,
+            "href": null
+          }
+        ]
+      },
+      {
+        "type": "h2",
+        "segments": [
+          {
+            "text": "No sale of disputed identifiers",
+            "bold": false,
+            "href": null
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "segments": [
+          {
+            "text": "Offering a disputed COID to a rights owner for profit may be treated as evidence of bad faith.",
+            "bold": false,
+            "href": null
+          }
+        ]
+      }
+    ]
+  },
+  "report-infringement": {
+    "title": "Rights and impersonation reports",
+    "blocks": [
+      {
+        "type": "p",
+        "segments": [
+          {
+            "text": "Only a rights owner or authorized representative should submit a trademark complaint. Reports should identify the reporter, rights owner, disputed COID and URLs; describe the claimed rights, jurisdictions, goods or services and alleged harm; include registration or other evidence; and certify a good-faith, accurate and authorized submission.",
+            "bold": false,
+            "href": null
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "segments": [
+          {
+            "text": "CareOfID may share the reporter\u2019s identity and report details with the affected account holder as needed for a fair review. False or abusive reports may lead to rejection or account action.",
+            "bold": false,
+            "href": null
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "segments": [
+          {
+            "text": "Start a report through ",
+            "bold": false,
+            "href": null
+          },
+          {
+            "text": "Contact CareOfID",
+            "bold": false,
+            "href": "/contact"
+          },
+          {
+            "text": " and select ",
+            "bold": false,
+            "href": null
+          },
+          {
+            "text": "Impersonation or rights issue",
+            "bold": true,
+            "href": null
+          },
+          {
+            "text": ". Do not send sensitive identity documents through ordinary email. CareOfID will provide an appropriate evidence channel if additional documentation is required.",
+            "bold": false,
+            "href": null
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "segments": [
+          {
+            "text": "Legal notices may also be sent by email to ",
+            "bold": false,
+            "href": null
+          },
+          {
+            "text": "info@careofid.com",
+            "bold": false,
+            "href": "mailto:info@careofid.com"
+          },
+          {
+            "text": ". Copyright notices will follow the applicable notice-and-counter-notice process; designated DMCA-agent information will be published when registration is complete.",
+            "bold": false,
+            "href": null
+          }
+        ]
+      }
+    ]
+  },
+  "privacy": {
+    "title": "Privacy Policy",
+    "blocks": [
+      {
+        "type": "p",
+        "segments": [
+          {
+            "text": "Effective August 9, 2026",
+            "bold": true,
+            "href": null
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "segments": [
+          {
+            "text": "This Privacy Policy describes how CareOfID collects, uses, discloses and protects information through careofid.com, the CareOfID Android WebView application, QR codes, forwarding links and related administration tools.",
+            "bold": false,
+            "href": null
+          }
+        ]
+      },
+      {
+        "type": "h2",
+        "segments": [
+          {
+            "text": "Information you provide",
+            "bold": false,
+            "href": null
+          }
+        ]
+      },
+      {
+        "type": "li",
+        "segments": [
+          {
+            "text": "Account information, including name, email address, password hash and acceptance of current terms.",
+            "bold": false,
+            "href": null
+          }
+        ],
+        "prefix": "\u2022 "
+      },
+      {
+        "type": "li",
+        "segments": [
+          {
+            "text": "Your chosen COID, public-profile settings, provider handles and website destinations.",
+            "bold": false,
+            "href": null
+          }
+        ],
+        "prefix": "\u2022 "
+      },
+      {
+        "type": "li",
+        "segments": [
+          {
+            "text": "An optional E.164 phone number and optional profile image, together with your choices about making them public.",
+            "bold": false,
+            "href": null
+          }
+        ],
+        "prefix": "\u2022 "
+      },
+      {
+        "type": "li",
+        "segments": [
+          {
+            "text": "Ownership-claim statements, evidence references, support communications and rights complaints.",
+            "bold": false,
+            "href": null
+          }
+        ],
+        "prefix": "\u2022 "
+      },
+      {
+        "type": "li",
+        "segments": [
+          {
+            "text": "Payment and subscription references when paid services become available. Complete card details will be handled by the payment provider rather than stored by CareOfID.",
+            "bold": false,
+            "href": null
+          }
+        ],
+        "prefix": "\u2022 "
+      },
+      {
+        "type": "h2",
+        "segments": [
+          {
+            "text": "Information collected automatically",
+            "bold": false,
+            "href": null
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "segments": [
+          {
+            "text": "Our servers receive IP address, browser or WebView user-agent, timestamps, requested pages, referral and operational information. We use these records for sessions, security, rate limiting, troubleshooting and audit purposes. For profile views, searches, provider forwarding and QR downloads, CareOfID stores event details and a salted daily pseudonymous visitor key derived from IP address and user-agent. The current analytics event does not store the text entered in the public search box.",
+            "bold": false,
+            "href": null
+          }
+        ]
+      },
+      {
+        "type": "h2",
+        "segments": [
+          {
+            "text": "Android WebView application",
+            "bold": false,
+            "href": null
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "segments": [
+          {
+            "text": "The CareOfID Android application loads the CareOfID website in a WebView and therefore processes the same information described here. The intended wrapper uses internet access and does not independently collect contacts, precise location, microphone recordings or advertising identifiers. Profile-image selection may invoke an Android system file or photo picker. The published app\u2019s manifest, SDKs and Google Play Data safety declaration must be reviewed before every release and must match actual behavior.",
+            "bold": false,
+            "href": null
+          }
+        ]
+      },
+      {
+        "type": "h2",
+        "segments": [
+          {
+            "text": "How information is used",
+            "bold": false,
+            "href": null
+          }
+        ]
+      },
+      {
+        "type": "li",
+        "segments": [
+          {
+            "text": "Provide, authenticate and secure accounts and administrator access.",
+            "bold": false,
+            "href": null
+          }
+        ],
+        "prefix": "\u2022 "
+      },
+      {
+        "type": "li",
+        "segments": [
+          {
+            "text": "Create, display, search and share COID profiles and destinations according to visibility choices.",
+            "bold": false,
+            "href": null
+          }
+        ],
+        "prefix": "\u2022 "
+      },
+      {
+        "type": "li",
+        "segments": [
+          {
+            "text": "Deliver verification, password-reset, claim and operational messages.",
+            "bold": false,
+            "href": null
+          }
+        ],
+        "prefix": "\u2022 "
+      },
+      {
+        "type": "li",
+        "segments": [
+          {
+            "text": "Review ownership, impersonation, fraud, infringement and policy complaints.",
+            "bold": false,
+            "href": null
+          }
+        ],
+        "prefix": "\u2022 "
+      },
+      {
+        "type": "li",
+        "segments": [
+          {
+            "text": "Measure aggregate use, maintain reliability, prevent abuse and comply with law.",
+            "bold": false,
+            "href": null
+          }
+        ],
+        "prefix": "\u2022 "
+      },
+      {
+        "type": "h2",
+        "segments": [
+          {
+            "text": "Public information",
+            "bold": false,
+            "href": null
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "segments": [
+          {
+            "text": "Your COID, display name and destinations are public unless the profile is restricted. A phone number or profile image is public only when you enable its public setting. Public information can be viewed, copied or indexed by others. Removing it from CareOfID may not remove copies made by third parties.",
+            "bold": false,
+            "href": null
+          }
+        ]
+      },
+      {
+        "type": "h2",
+        "segments": [
+          {
+            "text": "Disclosure and sale",
+            "bold": false,
+            "href": null
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "segments": [
+          {
+            "text": "CareOfID does not sell personal information and does not use it for interest-based advertising. Information may be disclosed to hosting, email, storage, security, analytics, customer-support and payment processors acting for CareOfID; to professional advisers; in a business transaction; to protect users, rights and service security; or when legally required. A rights complaint may be shared with the affected account holder to permit a fair response.",
+            "bold": false,
+            "href": null
+          }
+        ]
+      },
+      {
+        "type": "h2",
+        "segments": [
+          {
+            "text": "Cookies",
+            "bold": false,
+            "href": null
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "segments": [
+          {
+            "text": "CareOfID uses first-party session cookies needed for login, administrator authentication, security and CSRF protection. These cookies are not used for interest-based advertising. The current service does not require third-party advertising cookies.",
+            "bold": false,
+            "href": null
+          }
+        ]
+      },
+      {
+        "type": "h2",
+        "segments": [
+          {
+            "text": "Retention",
+            "bold": false,
+            "href": null
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "segments": [
+          {
+            "text": "Account, COID and public-profile information is retained while active and is removed or de-identified following verified account deletion, subject to limited legal, security, dispute and financial exceptions. Routine application logs are generally retained for 90 days; login and routine security events for 12 months; raw pseudonymous analytics for 13 months; ordinary support messages for two years; and administrator audits, closed claims and complaints, policy acceptance, privacy-request evidence, and transaction records for seven years. Daily backups expire after 35 days and monthly backups after 12 months.",
+            "bold": false,
+            "href": null
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "segments": [
+          {
+            "text": "After the applicable period, personal data is securely deleted or de-identified. Minimal anonymous complaint-decision, ownership-history, accounting and statistical records may be retained longer. Records within a documented legal hold are restricted and retained until the hold is released. CareOfID does not store complete payment-card numbers, CVV/CVC values or PIN data.",
+            "bold": false,
+            "href": null
+          }
+        ]
+      },
+      {
+        "type": "h2",
+        "segments": [
+          {
+            "text": "Security and international processing",
+            "bold": false,
+            "href": null
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "segments": [
+          {
+            "text": "CareOfID uses measures including HTTPS, password hashing, access controls, administrator MFA, private image storage and audit logging. No system is completely secure. Information may be processed in the United States and other locations used by service providers, subject to appropriate legal safeguards where required.",
+            "bold": false,
+            "href": null
+          }
+        ]
+      },
+      {
+        "type": "h2",
+        "segments": [
+          {
+            "text": "Your choices and rights",
+            "bold": false,
+            "href": null
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "segments": [
+          {
+            "text": "You can update profile information and public visibility from your dashboard. Depending on your location, you may have rights to access, correct, delete or obtain information, object to or restrict certain processing, or appeal a privacy decision. Identity verification may be required before fulfilling a request. To request account deletion, visit ",
+            "bold": false,
+            "href": null
+          },
+          {
+            "text": "Account deletion",
+            "bold": false,
+            "href": "/account-deletion"
+          },
+          {
+            "text": ".",
+            "bold": false,
+            "href": null
+          }
+        ]
+      },
+      {
+        "type": "h2",
+        "segments": [
+          {
+            "text": "Children",
+            "bold": false,
+            "href": null
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "segments": [
+          {
+            "text": "CareOfID is not directed to children under 13 and does not knowingly collect their personal information. Higher minimum ages or parental-consent requirements may apply in some countries. Contact CareOfID if you believe a child has submitted personal information.",
+            "bold": false,
+            "href": null
+          }
+        ]
+      },
+      {
+        "type": "h2",
+        "segments": [
+          {
+            "text": "Changes and contact",
+            "bold": false,
+            "href": null
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "segments": [
+          {
+            "text": "Material changes will be identified by a revised effective date and, where appropriate, an account notice or renewed consent. Privacy questions may be sent by email to ",
+            "bold": false,
+            "href": null
+          },
+          {
+            "text": "info@careofid.com",
+            "bold": false,
+            "href": "mailto:info@careofid.com"
+          },
+          {
+            "text": " or through the ",
+            "bold": false,
+            "href": null
+          },
+          {
+            "text": "Contact CareOfID",
+            "bold": false,
+            "href": "/contact"
+          },
+          {
+            "text": " form.",
+            "bold": false,
+            "href": null
+          }
+        ]
+      }
+    ]
+  },
+  "account-deletion": {
+    "title": "CareOfID account deletion",
+    "blocks": [
+      {
+        "type": "p",
+        "segments": [
+          {
+            "text": "This page provides the external account-deletion path for the CareOfID website and Android application.",
+            "bold": false,
+            "href": null
+          }
+        ]
+      },
+      {
+        "type": "h2",
+        "segments": [
+          {
+            "text": "Delete while signed in",
+            "bold": false,
+            "href": null
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "segments": [
+          {
+            "text": "Sign in, open your dashboard and select ",
+            "bold": false,
+            "href": null
+          },
+          {
+            "text": "Delete my account",
+            "bold": false,
+            "href": "/account/delete"
+          },
+          {
+            "text": ". You must confirm your password and type DELETE. Successful deletion signs you out and immediately removes the account\u2019s public visibility.",
+            "bold": false,
+            "href": null
+          }
+        ]
+      },
+      {
+        "type": "h2",
+        "segments": [
+          {
+            "text": "Request deletion without signing in",
+            "bold": false,
+            "href": null
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "segments": [
+          {
+            "text": "If you cannot access your account, send a request from its registered email address to ",
+            "bold": false,
+            "href": null
+          },
+          {
+            "text": "info@careofid.com",
+            "bold": false,
+            "href": "mailto:info@careofid.com?subject=CareOfID%20account%20deletion%20request"
+          },
+          {
+            "text": " with the subject ",
+            "bold": false,
+            "href": null
+          },
+          {
+            "text": "CareOfID account deletion request",
+            "bold": true,
+            "href": null
+          },
+          {
+            "text": " and include your COID, if one exists. Do not send your password, authenticator code or identity documents by ordinary email.",
+            "bold": false,
+            "href": null
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "segments": [
+          {
+            "text": "CareOfID will verify control of the account. An unresolved paid service must be resolved through support before automated deletion.",
+            "bold": false,
+            "href": null
+          }
+        ]
+      },
+      {
+        "type": "h2",
+        "segments": [
+          {
+            "text": "What is deleted",
+            "bold": false,
+            "href": null
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "segments": [
+          {
+            "text": "CareOfID removes or de-identifies login credentials, email address, phone number, names, stored profile image, public destinations and associated personal data that it is not required to retain. Public links stop being associated with the deleted account.",
+            "bold": false,
+            "href": null
+          }
+        ]
+      },
+      {
+        "type": "h2",
+        "segments": [
+          {
+            "text": "Limited retention",
+            "bold": false,
+            "href": null
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "segments": [
+          {
+            "text": "Routine deleted account data may remain inaccessible in daily backups for up to 35 days and monthly backups for up to 12 months. Administrator audits, closed claims or complaints, policy acceptance, privacy-request evidence and transaction records may be retained for seven years when needed for accountability, dispute resolution, financial or legal compliance. A documented legal hold can extend the relevant period. At the end of the period, personal data is deleted or de-identified; only minimal anonymous decision, ownership, accounting or statistical records may remain. A former COID may remain unavailable where identifier integrity requires it.",
+            "bold": false,
+            "href": null
+          }
+        ]
+      }
+    ]
+  },
+  "about": {
+    "title": "About CareOfID\u2122",
+    "blocks": [
+      {
+        "type": "p",
+        "segments": [
+          {
+            "text": "One memorable COID. One public profile for the online destinations you choose.",
+            "bold": false,
+            "href": null
+          }
+        ]
+      },
+      {
+        "type": "h2",
+        "segments": [
+          {
+            "text": "What CareOfID does",
+            "bold": false,
+            "href": null
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "segments": [
+          {
+            "text": "CareOfID helps people and organizations bring selected social profiles, websites and other online destinations together in a concise COID Profile. Instead of sharing several unrelated links, you can share your COID Profile address or its QR code.",
+            "bold": false,
+            "href": null
+          }
+        ]
+      },
+      {
+        "type": "h2",
+        "segments": [
+          {
+            "text": "How it works",
+            "bold": false,
+            "href": null
+          }
+        ]
+      },
+      {
+        "type": "li",
+        "segments": [
+          {
+            "text": "Create and verify your CareOfID account.",
+            "bold": false,
+            "href": null
+          }
+        ],
+        "prefix": "1. "
+      },
+      {
+        "type": "li",
+        "segments": [
+          {
+            "text": "Choose an available COID.",
+            "bold": false,
+            "href": null
+          }
+        ],
+        "prefix": "2. "
+      },
+      {
+        "type": "li",
+        "segments": [
+          {
+            "text": "Add the destinations you want people to find.",
+            "bold": false,
+            "href": null
+          }
+        ],
+        "prefix": "3. "
+      },
+      {
+        "type": "li",
+        "segments": [
+          {
+            "text": "Choose whether optional profile details are publicly visible.",
+            "bold": false,
+            "href": null
+          }
+        ],
+        "prefix": "4. "
+      },
+      {
+        "type": "li",
+        "segments": [
+          {
+            "text": "Share your COID Profile link or QR code.",
+            "bold": false,
+            "href": null
+          }
+        ],
+        "prefix": "5. "
+      },
+      {
+        "type": "h2",
+        "segments": [
+          {
+            "text": "Your information and choices",
+            "bold": false,
+            "href": null
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "segments": [
+          {
+            "text": "Your sign-in email and password are account information and are not displayed on your public profile. Optional details, such as your phone number and profile picture, are public only when you choose to make them visible. You can update your profile and destination settings from your dashboard.",
+            "bold": false,
+            "href": null
+          }
+        ]
+      },
+      {
+        "type": "h2",
+        "segments": [
+          {
+            "text": "Identifiers, trust and reporting",
+            "bold": false,
+            "href": null
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "segments": [
+          {
+            "text": "A COID is a CareOfID platform identifier. It is not by itself proof of identity, trademark ownership, endorsement or affiliation. CareOfID supports administrator-reviewed ownership claims and provides a process for reporting impersonation, infringement and other concerns.",
+            "bold": false,
+            "href": null
+          }
+        ]
+      },
+      {
+        "type": "h2",
+        "segments": [
+          {
+            "text": "Available wherever you browse",
+            "bold": false,
+            "href": null
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "segments": [
+          {
+            "text": "CareOfID uses a responsive design for modern desktop and mobile browsers and supported mobile WebView applications.",
+            "bold": false,
+            "href": null
+          }
+        ]
+      },
+      {
+        "type": "h2",
+        "segments": [
+          {
+            "text": "Get in touch",
+            "bold": false,
+            "href": null
+          }
+        ]
+      },
+      {
+        "type": "p",
+        "segments": [
+          {
+            "text": "Questions, suggestions and service requests are welcome through the ",
+            "bold": false,
+            "href": null
+          },
+          {
+            "text": "Contact CareOfID",
+            "bold": false,
+            "href": "/contact"
+          },
+          {
+            "text": " form or by email at ",
+            "bold": false,
+            "href": null
+          },
+          {
+            "text": "info@careofid.com",
+            "bold": false,
+            "href": "mailto:info@careofid.com"
+          },
+          {
+            "text": ".",
+            "bold": false,
+            "href": null
+          }
+        ]
+      }
+    ]
+  }
+}

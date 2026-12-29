@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { router, useFocusEffect } from 'expo-router';
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, FlatList, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSelector } from 'react-redux';
 
@@ -8,6 +8,13 @@ import { AppButton } from '@/components/AppButton';
 import { getProviders } from '@/services/api/admin-providers';
 import { getAdminGeneration } from '@/services/auth/admin-session';
 import { getCoidQueuesRevision, subscribeCoidQueues } from '@/services/admin/coid-refresh';
+import { AppLayout, Card, PrimaryButton } from '@/components/AppLayout';
+
+function StatusPicker({ value, onChange }) {
+ const [open, setOpen] = useState(false);
+ const options = ['all','pending','active','disabled','rejected'];
+ return <><Pressable onPress={() => setOpen(true)} style={styles.picker}><Text>{value === 'all' ? 'All statuses' : value[0].toUpperCase()+value.slice(1)}</Text><Text>⌄</Text></Pressable><Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}><Pressable style={styles.backdrop} onPress={() => setOpen(false)}><View style={styles.menu}>{options.map(x=><Pressable key={x} style={[styles.option,value===x&&styles.selected]} onPress={()=>{onChange(x);setOpen(false)}}><Text style={value===x?styles.selectedText:styles.meta}>{x==='all'?'All statuses':x[0].toUpperCase()+x.slice(1)}</Text><Text style={styles.selectedText}>{value===x?'✓':''}</Text></Pressable>)}</View></Pressable></Modal></>;
+}
 
 const blank = { owner: null, rows: null, page: 0, total: 0, perPage: 25, loading: false, error: '', moreError: '', needsRefresh: false };
 
@@ -16,7 +23,8 @@ export default function PendingProvidersScreen() {
   const generation = getAdminGeneration();
   const owner = session.authenticated && session.admin ? `${generation}:${session.admin.id}:${session.admin.role}` : null;
   const [result, setResult] = useState(blank);
-  const [status, setStatus] = useState('pending');
+  const [status, setStatus] = useState('all');
+  const [filter, setFilter] = useState('all');
   const active = useRef(false);
   const sequence = useRef(0);
   const pending = useRef(null);
@@ -66,21 +74,20 @@ export default function PendingProvidersScreen() {
   const visible = owner && result.owner === owner ? result : { ...blank, loading: !!owner };
   const hasMore = visible.page * visible.perPage < visible.total;
   return <SafeAreaView style={styles.safe} edges={['bottom']}>
-    <FlatList data={visible.rows || []} keyExtractor={(item) => String(item.id)} contentContainerStyle={styles.content} refreshing={!!visible.rows && visible.loading && visible.loadingPage === 1} onRefresh={() => load(1)}
-      ListHeaderComponent={<><Text style={styles.title}>Providers</Text><Text style={styles.description}>Browse providers by moderation status, ordered by name.</Text><View style={styles.filters}>{['pending', 'all', 'active', 'disabled', 'rejected'].map((option) => <Pressable key={option} accessibilityRole="button" accessibilityState={{ selected: status === option }} style={[styles.filter, status === option && styles.filterSelected]} onPress={() => setStatus(option)}><Text style={status === option ? styles.filterTextSelected : styles.meta}>{option}</Text></Pressable>)}</View>{['admin', 'superadmin'].includes(session.admin?.role) && <AppButton label="Add provider" onPress={() => router.push('/admin/providers/new')} />}{visible.loading && !visible.rows && <ActivityIndicator accessibilityLabel="Loading providers" color="#146c73" size="large" />}{!!visible.error && <View style={styles.errorBox}><Text accessibilityRole="alert" style={styles.error}>{visible.rows ? 'Could not refresh. Showing the last loaded providers.' : visible.error}</Text><AppButton label="Retry" onPress={() => load(1)} disabled={visible.loading} /></View>}</>}
+      <AppLayout header="none" scrollable><Card style={{margin:4}}><Text style={styles.link} onPress={()=>router.dismissTo('/admin')}>← Administrator dashboard</Text>{['admin','superadmin'].includes(session.admin?.role)&&<PrimaryButton label="Create provider" onPress={()=>router.push('/admin/providers/new')} style={{alignSelf:'flex-end'}}/>}<Text style={styles.title}>Providers</Text><Text style={styles.description}>Viewer access is read-only. Disabled providers immediately stop generating public links.</Text><Text style={styles.label}>Moderation status</Text><StatusPicker value={status} onChange={setStatus}/><PrimaryButton label="Apply filter" onPress={()=>{setStatus(filter);setResult(blank);load(1)}}/><FlatList data={visible.rows||[]} keyExtractor={x=>String(x.id)} scrollEnabled={false} refreshing={!!visible.rows&&visible.loading} onRefresh={()=>load(1)} ListHeaderComponent={visible.loading&&!visible.rows?<ActivityIndicator/>:null} ListEmptyComponent={!visible.loading?<Text>No providers found.</Text>:null}
       ListEmptyComponent={!visible.loading && !visible.error && visible.rows ? <Text style={styles.description}>No providers found for this status.</Text> : null}
       ListFooterComponent={visible.rows && hasMore && !visible.needsRefresh ? <View style={styles.errorBox}>{!!visible.moreError && <Text accessibilityRole="alert" style={styles.error}>{visible.moreError}</Text>}<AppButton label={visible.loading ? 'Loading...' : visible.moreError ? 'Retry loading more' : 'Load more'} onPress={() => load(visible.page + 1)} disabled={visible.loading} /></View> : null}
       renderItem={({ item }) => <Pressable accessibilityRole="button" accessibilityLabel={`${item.displayName || 'Unnamed provider'}, ${item.moderationStatus}`} onPress={() => router.push({ pathname: '/admin/providers/[id]', params: { id: String(item.id) } })} style={styles.card}>
-        <Text style={styles.name}>{item.displayName || 'Unnamed provider'}</Text><Text style={styles.meta}>Status: {item.moderationStatus}</Text><Text style={styles.meta}>Key: {item.slug || 'Unavailable'}</Text><Text style={styles.meta}>Origin: {item.provenance || 'Unavailable'} · Input: {item.inputKind || 'Unavailable'}</Text>
+        <Text style={styles.name}>{item.displayName} ({item.slug})</Text><Text style={styles.meta}>{item.provenance} · {item.inputKind} · {item.moderationStatus}</Text>
       </Pressable>}
-    />
-  </SafeAreaView>;
+    /></Card></AppLayout></SafeAreaView>;
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#f6f8f7' }, content: { flexGrow: 1, padding: 24, gap: 12, maxWidth: 650, width: '100%', alignSelf: 'center' },
-  title: { color: '#172b2b', fontSize: 27, fontWeight: '700' }, description: { color: '#5a6e6b', fontSize: 15, lineHeight: 22, marginVertical: 12 },
-  card: { backgroundColor: '#fff', borderRadius: 18, padding: 20, minHeight: 96, gap: 8 }, name: { color: '#146c73', fontSize: 18, fontWeight: '700', lineHeight: 25 },
+  safe: { flex: 1, backgroundColor: '#F4F8FB' }, content: { flexGrow: 1, padding: 4, gap: 8 },
+  title: { color: '#142334', fontSize: 22, fontWeight: '700' }, description: { color: '#142334', fontSize: 14, lineHeight: 18, marginVertical: 8 },
+  card: { backgroundColor: '#fff', borderRadius: 10, borderWidth:1,borderColor:'#D0D1D8',padding:10,marginTop:8 }, name: { color: '#005A9C', fontSize: 14, fontWeight: '700' },
   filters: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 }, filter: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 18, borderWidth: 1, borderColor: '#cbdad6' }, filterSelected: { backgroundColor: '#146c73' }, filterTextSelected: { color: '#fff' },
   meta: { color: '#5a6e6b', fontSize: 14, lineHeight: 21 }, errorBox: { gap: 12, marginBottom: 12 }, error: { color: '#a22', lineHeight: 22 },
+  link:{color:'#005A9C',textDecorationLine:'underline'},label:{fontSize:14,fontWeight:'700',marginTop:12},picker:{height:44,borderWidth:1,borderColor:'#8395AA',borderRadius:8,flexDirection:'row',justifyContent:'space-between',alignItems:'center',paddingHorizontal:10},backdrop:{flex:1,justifyContent:'center',padding:24,backgroundColor:'#0008'},menu:{backgroundColor:'#fff',borderWidth:1,borderColor:'#aaa',borderRadius:8},option:{height:44,paddingHorizontal:12,flexDirection:'row',justifyContent:'space-between',alignItems:'center'},selected:{backgroundColor:'#E8F0FE'},selectedText:{color:'#0866D9',fontWeight:'700'}
 });

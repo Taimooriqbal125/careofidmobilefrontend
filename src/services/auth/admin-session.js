@@ -6,6 +6,7 @@ import { secureStorage } from '@/services/storage/secure-storage';
 import { store } from '@/store';
 import { adminRestoreFailed, adminRestoring, adminSignedIn, adminSignedOut } from '@/store/slices/admin-session-slice';
 
+const ACCESS_KEY = 'admin.accessToken';
 const REFRESH_KEY = 'admin.refreshToken';
 let accessToken = null;
 let refreshToken = null;
@@ -44,16 +45,19 @@ function needsRefresh(error) {
   return error.response?.status === 401 && error.response?.data?.error?.code === 'unauthorized';
 }
 
-async function saveRefresh(token, version) {
+async function saveTokens(tokens, version) {
   ensureCurrent(version);
   if (Platform.OS !== 'web') {
     await queueStorage(async () => {
       ensureCurrent(version);
-      await secureStorage.set(REFRESH_KEY, token);
+      await secureStorage.set(ACCESS_KEY, tokens.accessToken);
+      ensureCurrent(version);
+      await secureStorage.set(REFRESH_KEY, tokens.refreshToken);
     });
   }
   ensureCurrent(version);
-  refreshToken = token;
+  accessToken = tokens.accessToken;
+  refreshToken = tokens.refreshToken;
 }
 
 async function removeRefresh(version) {
@@ -61,7 +65,13 @@ async function removeRefresh(version) {
   if (Platform.OS !== 'web') {
     await queueStorage(async () => {
       ensureCurrent(version);
-      await secureStorage.remove(REFRESH_KEY);
+      const results = await Promise.allSettled([
+        secureStorage.remove(ACCESS_KEY),
+        secureStorage.remove(REFRESH_KEY),
+      ]);
+      ensureCurrent(version);
+      const failed = results.find((result) => result.status === 'rejected');
+      if (failed) throw failed.reason;
     });
   }
   ensureCurrent(version);
@@ -108,7 +118,7 @@ async function rotate(version, credential) {
     const pair = tokenPair(await refreshAdminTokens(credential));
     ensureCurrent(version);
     try {
-      await saveRefresh(pair.refreshToken, version);
+      await saveTokens(pair, version);
     } catch {
       return await rejectUnstoredTokens(pair, version);
     }
@@ -163,7 +173,7 @@ export async function completeAdminLogin(adminResponse, tokensResponse, version)
   const tokens = tokenPair(tokensResponse);
   ensureCurrent(version);
   try {
-    await saveRefresh(tokens.refreshToken, version);
+    await saveTokens(tokens, version);
   } catch {
     return rejectUnstoredTokens(tokens, version);
   }
@@ -231,10 +241,10 @@ export async function adminRequest(config, { retryUnauthorized = true } = {}) {
   }
 }
 
-async function performAdminSignOut() {
+async function performAdminSignOut(localOnly = false) {
   let remoteError = null;
   try {
-    if (accessToken || refreshToken) {
+    if (!localOnly && (accessToken || refreshToken)) {
       if (!accessToken && refreshToken) await refreshAdminSession();
       await adminRequest({ method: 'post', url: '/auth/logout' });
     }
@@ -268,4 +278,10 @@ export function signOutAdmin() {
   });
   signOutInFlight = promise;
   return promise;
+}
+
+// Password changes revoke the server tokens before this local cleanup runs.
+export function clearAdminSessionAfterPasswordChange(version) {
+  ensureCurrent(version);
+  return performAdminSignOut(true);
 }

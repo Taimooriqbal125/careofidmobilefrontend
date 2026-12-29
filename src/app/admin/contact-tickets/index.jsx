@@ -1,75 +1,36 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { router, useFocusEffect } from 'expo-router';
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSelector } from 'react-redux';
+import { AppLayout, Card, PrimaryButton } from '@/components/AppLayout';
+import { Field } from '@/components/AdminCoidFields';
+import { searchContactTickets, ticketStatuses, ticketStatusLabel, updateContactTicket } from '@/services/api/admin-contact-tickets';
 
-import { AppButton } from '@/components/AppButton';
-import { getOpenContactTickets, ticketStatusLabel } from '@/services/api/admin-contact-tickets';
-import { getAdminGeneration } from '@/services/auth/admin-session';
-import { getCoidQueuesRevision, subscribeCoidQueues } from '@/services/admin/coid-refresh';
-
-export default function ContactTicketsScreen() {
-  const session = useSelector((state) => state.adminSession);
-  const generation = getAdminGeneration();
-  const owner = session.authenticated && session.admin ? `${generation}:${session.admin.id}:${session.admin.role}` : null;
-  const [result, setResult] = useState({ owner: null, rows: null, error: '', loading: false });
-  const active = useRef(false);
-  const sequence = useRef(0);
-  const pending = useRef(null);
-  const revision = useRef(getCoidQueuesRevision());
-
-  const load = useCallback(async () => {
-    if (!owner || pending.current?.owner === owner) return;
-    const id = ++sequence.current;
-    pending.current = { owner, id };
-    setResult((current) => ({ owner, rows: current.owner === owner ? current.rows : null, error: '', loading: true }));
-    try {
-      const rows = await getOpenContactTickets();
-      if (active.current && id === sequence.current && generation === getAdminGeneration()) setResult({ owner, rows, error: '', loading: false });
-    } catch (error) {
-      if (active.current && id === sequence.current && generation === getAdminGeneration()) {
-        const forbidden = error.response?.status === 403;
-        setResult((current) => ({ owner, rows: !forbidden && current.owner === owner ? current.rows : null, error: forbidden ? 'You do not have access to support tickets.' : 'Could not load support tickets. Please try again.', loading: false }));
-      }
-    } finally { if (pending.current?.id === id) pending.current = null; }
-  }, [owner, generation]);
-
-  useEffect(() => {
-    let current = true;
-    active.current = true;
-    Promise.resolve().then(() => { if (current && owner) load(); });
-    return () => { current = false; active.current = false; sequence.current += 1; pending.current = null; };
-  }, [owner, load]);
-
-  useFocusEffect(useCallback(() => {
-    function refreshIfChanged() {
-      if (revision.current === getCoidQueuesRevision()) return;
-      revision.current = getCoidQueuesRevision();
-      sequence.current += 1; pending.current = null;
-      Promise.resolve().then(() => { if (active.current) load(); });
-    }
-    refreshIfChanged();
-    return subscribeCoidQueues(refreshIfChanged);
-  }, [load]));
-
-  const visible = owner && result.owner === owner ? result : { rows: null, error: '', loading: !!owner };
-  return (
-    <SafeAreaView style={styles.safe} edges={['bottom']}>
-      <FlatList data={visible.rows || []} keyExtractor={(item) => String(item.id)} contentContainerStyle={styles.content} refreshing={!!visible.rows && visible.loading} onRefresh={load}
-        ListHeaderComponent={<><Text style={styles.title}>Open support tickets</Text><Text style={styles.description}>New, open and in-progress tickets. Showing up to 200 most recent tickets per status; the dashboard total may be higher.</Text>{visible.loading && !visible.rows && <ActivityIndicator accessibilityLabel="Loading support tickets" color="#146c73" size="large" />}{!!visible.error && <View style={styles.errorBox}><Text accessibilityRole="alert" style={styles.error}>{visible.rows ? 'Could not refresh. Showing the last loaded tickets.' : visible.error}</Text><AppButton label="Retry" onPress={load} disabled={visible.loading} /></View>}</>}
-        ListEmptyComponent={!visible.loading && !visible.error && visible.rows ? <Text style={styles.empty}>No open support tickets.</Text> : null}
-        renderItem={({ item }) => <Pressable accessibilityRole="button" accessibilityLabel={`${item.referenceCode || `Ticket ${item.id}`}, ${item.subject || 'No subject'}, ${ticketStatusLabel(item.status)}`} onPress={() => router.push({ pathname: '/admin/contact-tickets/[id]', params: { id: String(item.id) } })} style={styles.card}>
-          <Text style={styles.subject}>{item.subject || 'No subject'}</Text><Text style={styles.meta}>{item.referenceCode || `Ticket #${item.id}`} · {ticketStatusLabel(item.status)}</Text><Text style={styles.meta}>{item.name || item.email || 'Sender unavailable'}</Text>
-        </Pressable>}
-      />
-    </SafeAreaView>
-  );
-}
-
+const statuses = [['all','All statuses'], ...ticketStatuses.map((v) => [v,ticketStatusLabel(v)])];
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#f6f8f7' }, content: { flexGrow: 1, padding: 24, gap: 12, maxWidth: 650, width: '100%', alignSelf: 'center' },
-  title: { color: '#172b2b', fontSize: 27, fontWeight: '700' }, description: { color: '#5a6e6b', fontSize: 15, lineHeight: 22, marginVertical: 12 },
-  card: { backgroundColor: '#fff', borderRadius: 18, padding: 20, minHeight: 96, gap: 8 }, subject: { color: '#146c73', fontSize: 18, fontWeight: '700', lineHeight: 25 },
-  meta: { color: '#5a6e6b', fontSize: 14, lineHeight: 21 }, empty: { color: '#5a6e6b', fontSize: 16, marginTop: 16 }, errorBox: { gap: 12, marginBottom: 12 }, error: { color: '#a22', lineHeight: 22 },
+  safe:{flex:1,backgroundColor:'#F4F8FB'}, card:{width:'auto',marginHorizontal:4,marginTop:8},
+  link:{color:'#005A9C',fontSize:13,textDecorationLine:'underline'}, title:{fontSize:22,fontWeight:'700',color:'#142334',marginTop:12},
+  text:{fontSize:14,lineHeight:18,color:'#142334'}, label:{fontSize:14,fontWeight:'700',color:'#142334',marginTop:14,marginBottom:5},
+  input:{height:44,borderWidth:1,borderColor:'#8395AA',borderRadius:8,paddingHorizontal:10,backgroundColor:'#fff',color:'#142334',fontSize:14},
+  heading:{fontSize:17,fontWeight:'700',color:'#142334',marginTop:22}, error:{fontSize:14,color:'#B91C1C',marginTop:8},
+  backdrop:{flex:1,backgroundColor:'#0008',justifyContent:'center',alignItems:'center',padding:24},
+  dialog:{width:'100%',maxWidth:360,backgroundColor:'#fff',borderRadius:8,paddingHorizontal:12},
+  option:{height:48,flexDirection:'row',alignItems:'center',justifyContent:'space-between',borderBottomWidth:StyleSheet.hairlineWidth,borderColor:'#D0D1D8'},
 });
+function Picker({label,value,options,onChange}) {
+  const [open,setOpen]=useState(false);
+  return <><Text style={styles.label}>{label}</Text><Pressable accessibilityRole="button" onPress={()=>setOpen(true)} style={[styles.input,{justifyContent:'center'}]}><Text style={styles.text}>{options.find(x=>x[0]===value)?.[1]}　⌄</Text></Pressable>
+    <Modal visible={open} transparent animationType="fade" onRequestClose={()=>setOpen(false)}><Pressable style={styles.backdrop} onPress={()=>setOpen(false)}><View style={styles.dialog}>{options.map(([key,name])=><Pressable key={key} style={styles.option} onPress={()=>{onChange(key);setOpen(false)}}><Text style={[styles.text,key===value&&{color:'#087F8C',fontWeight:'700'}]}>{name}</Text><Text style={styles.text}>{key===value?'◉':'○'}</Text></Pressable>)}</View></Pressable></Modal></>;
+}
+function Ticket({ticket,onUpdated}) {
+ const [status,setStatus]=useState(ticket.status),[note,setNote]=useState(ticket.resolutionNote||''),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ async function save(){setBusy(true);setError('');try{await updateContactTicket(ticket.id,status,note);onUpdated()}catch(e){setError(e.response?.data?.error?.message||'Could not update ticket.')}finally{setBusy(false)}}
+ return <View><Text style={styles.heading}>{ticket.referenceCode} · {ticket.subject}</Text><Text style={[styles.text,{fontWeight:'700'}]}>{ticket.name} · {ticket.email}</Text><Text style={styles.text}>{ticketStatusLabel(ticket.status)} · {ticket.submittedAt}</Text><Text style={[styles.text,{marginTop:8}]}>{ticket.message}</Text><Picker label="Status" value={status} options={ticketStatuses.map(v=>[v,ticketStatusLabel(v)])} onChange={setStatus}/><Field label="Internal note" multiline value={note} onChangeText={setNote}/>{error?<Text style={styles.error}>{error}</Text>:null}<PrimaryButton label={busy?'Updating...':'Update ticket'} disabled={busy} onPress={save} style={{alignSelf:'flex-start',marginTop:10}}/></View>;
+}
+export default function ContactTicketsScreen() {
+ const {authenticated}=useSelector(x=>x.adminSession);const [input,setInput]=useState(''),[query,setQuery]=useState(''),[status,setStatus]=useState('all'),[rows,setRows]=useState(null),[loading,setLoading]=useState(false),[error,setError]=useState('');
+ const load=useCallback(async()=>{if(!authenticated)return;setLoading(true);setError('');try{setRows(await searchContactTickets(status,query))}catch(e){setError(e.response?.status===403?'You do not have access to contact requests.':'Could not load contact requests. Please try again.')}finally{setLoading(false)}},[authenticated,status,query]);
+ useFocusEffect(useCallback(()=>{load()},[load]));
+ return <SafeAreaView style={styles.safe} edges={['bottom']}><AppLayout header="none" scrollable><Card style={styles.card}><Text style={styles.link} onPress={()=>router.dismissTo('/admin')}>← Administrator dashboard</Text><Text style={styles.title}>Contact requests</Text><Text style={[styles.text,{marginTop:8}]}>Only messages submitted through the CareOfID contact form appear here.</Text><Text style={styles.label}>Search reference, name, email, subject, or message</Text><TextInput value={input} onChangeText={setInput} style={styles.input}/><Picker label="Status" value={status} options={statuses} onChange={setStatus}/><PrimaryButton label="Search" onPress={()=>setQuery(input)} style={{alignSelf:'flex-start',marginTop:10}}/>{loading?<ActivityIndicator color="#0866D9" style={{marginTop:12}}/>:null}{error?<Text accessibilityRole="alert" style={styles.error}>{error} <Text style={styles.link} onPress={load}>Retry</Text></Text>:null}{rows?.length===0?<Text style={[styles.text,{marginTop:14}]}>No contact requests.</Text>:null}{rows?.map(t=><Ticket key={t.id} ticket={t} onUpdated={load}/>)}</Card></AppLayout></SafeAreaView>;
+}

@@ -1,6 +1,7 @@
 import { formatTimestamp } from '@/utils/format-timestamp';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, TextInput, View } from 'react-native';
+import { router } from 'expo-router';
+import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { AppButton } from '@/components/AppButton';
 import {
@@ -172,170 +173,61 @@ export function CustomerCoidRequests({ coid }) {
 
   const isBusy = requestPhase === 'loading' || submitting;
   const pendingClaim = claims.find((claim) => claim.status === 'pending');
-  const history = mode === 'change'
-    ? (changeState?.history ?? []).filter((item) => item.status !== 'pending')
-    : claims.filter((claim) => claim.status !== 'pending');
 
-  return (
-    <View style={styles.section}>
-      <Text style={styles.sectionTitle}>
-        {mode === 'change' ? 'COID change requests' : 'Claim a placeholder COID'}
-      </Text>
-
-      {requestPhase === 'loading' ? (
-        <ActivityIndicator accessibilityLabel="Loading COID request status" color="#146c73" />
-      ) : requestPhase === 'error' ? (
-        <>
-          {!!notice && <Text accessibilityLiveRegion="polite" style={styles.notice}>{notice}</Text>}
-          <Text accessibilityRole="alert" style={styles.error}>{loadError}</Text>
+  if (mode === 'change') {
+    return <View style={styles.page}>
+      <View style={styles.card}>
+        <Pressable accessibilityRole="link" onPress={() => router.replace('/user/dashboard')}><Text style={styles.link}>{String.fromCharCode(8592)} Dashboard</Text></Pressable>
+        <Text style={styles.pageTitle}>Request a COID change</Text>
+        <Text style={styles.description}>The requested COID must be available and an administrator must approve the change.</Text>
+        {requestPhase === 'loading' ? <ActivityIndicator color="#0866D9" /> : requestPhase === 'error' ? <><Text style={styles.error}>{loadError}</Text><Pressable onPress={refreshStatus}><Text style={styles.link}>Retry</Text></Pressable></> : changeState?.pending ? <View style={styles.form}><Text style={styles.label}>Request pending</Text><Text style={styles.value}>{changeState.pending.requestedCoid}</Text><Text style={styles.help}>Submitted {formatTimestamp(changeState.pending.submittedAt)}</Text></View> : coid.status === 'active' ? <View style={styles.form}>
+          <Text style={styles.label}>Requested new COID</Text>
+          <TextInput accessibilityLabel="Requested new COID" autoCapitalize="none" autoCorrect={false} editable={!isBusy} maxLength={32} placeholder="your-new-coid" onChangeText={(value) => { setRequestedCoid(value); setSubmitError(''); }} style={styles.input} value={requestedCoid} />
+          <Text style={styles.label}>Reason for change</Text>
+          <TextInput accessibilityLabel="Reason for change" editable={!isBusy} maxLength={1000} multiline placeholder="Explain why you are requesting this change." onChangeText={(value) => { setChangeReason(value); setSubmitError(''); }} style={[styles.input, styles.multiline]} textAlignVertical="top" value={changeReason} />
           {!!submitError && <Text accessibilityRole="alert" style={styles.error}>{submitError}</Text>}
-          <AppButton label="Retry status" onPress={refreshStatus} disabled={isBusy} />
-        </>
-      ) : (
-        <>
-          {!!notice && <Text accessibilityLiveRegion="polite" style={styles.notice}>{notice}</Text>}
-          {!!submitError && <Text accessibilityRole="alert" style={styles.error}>{submitError}</Text>}
+          {!!notice && <Text style={styles.help}>{notice}</Text>}
+          <Pressable accessibilityRole="button" onPress={submitChangeRequest} disabled={isBusy} style={[styles.submit, isBusy && styles.disabled]}><Text style={styles.submitText}>{submitting ? 'Submitting...' : 'Submit request'}</Text></Pressable>
+        </View> : <Text style={styles.help}>A COID change can only be requested while your COID is active.</Text>}
+      </View>
 
-          {mode === 'change' ? (
-            <>
-              {changeState?.pending ? (
-                <View style={styles.card}>
-                  <Text style={styles.label}>Request pending</Text>
-                  <Text style={styles.value}>{changeState.pending.requestedCoid}</Text>
-                  <Text style={styles.help}>Submitted {formatTimestamp(changeState.pending.submittedAt)}</Text>
-                  <Text style={styles.help}>{changeState.pending.reason}</Text>
-                </View>
-              ) : coid.status === 'active' ? (
-                <View style={styles.form}>
-                  <Text style={styles.help}>Request a different COID. An administrator must approve the change.</Text>
-                  <Text style={styles.label}>Requested COID</Text>
-                  <TextInput
-                    accessibilityLabel="Requested COID"
-                    autoCapitalize="none"
-                    autoCorrect={false}
-                    editable={!isBusy}
-                    maxLength={32}
-                    onChangeText={(value) => { setRequestedCoid(value); setSubmitError(''); }}
-                    placeholder="Enter your desired COID"
-                    placeholderTextColor="#5a6e6b"
-                    style={styles.input}
-                    value={requestedCoid}
-                  />
-                  <Text style={styles.label}>Reason</Text>
-                  <TextInput
-                    accessibilityLabel="Reason for COID change"
-                    editable={!isBusy}
-                    maxLength={1000}
-                    multiline
-                    onChangeText={(value) => { setChangeReason(value); setSubmitError(''); }}
-                    placeholder="Explain why you are requesting this change."
-                    placeholderTextColor="#5a6e6b"
-                    style={[styles.input, styles.multiline]}
-                    textAlignVertical="top"
-                    value={changeReason}
-                  />
-                  <Text style={styles.help}>10-1,000 characters.</Text>
-                  <AppButton
-                    label={submitting ? 'Submitting...' : 'Request COID change'}
-                    onPress={submitChangeRequest}
-                    disabled={isBusy}
-                  />
-                </View>
-              ) : (
-                <Text style={styles.help}>A COID change can only be requested while your COID is active.</Text>
-              )}
-            </>
-          ) : (
-            <>
-              {pendingClaim ? (
-                <View style={styles.card}>
-                  <Text style={styles.label}>Claim pending</Text>
-                  <Text style={styles.value}>{pendingClaim.coid}</Text>
-                  <Text style={styles.help}>Submitted {formatTimestamp(pendingClaim.submittedAt)}</Text>
-                  <Text style={styles.help}>{pendingClaim.statement}</Text>
-                </View>
-              ) : (
-                <View style={styles.form}>
-                  <Text style={styles.help}>Enter a placeholder COID you believe belongs to you. The backend checks whether it can be claimed.</Text>
-                  <Text style={styles.label}>Placeholder COID</Text>
-                  <TextInput
-                    accessibilityLabel="Placeholder COID to claim"
-                    autoCapitalize="none"
-                    autoCorrect={false}
-                    editable={!isBusy}
-                    maxLength={32}
-                    onChangeText={(value) => { setClaimCoid(value); setSubmitError(''); }}
-                    placeholder="coid-to-claim"
-                    style={styles.input}
-                    value={claimCoid}
-                  />
-                  <Text style={styles.label}>Your connection</Text>
-                  <TextInput
-                    accessibilityLabel="Explain your connection to the COID"
-                    editable={!isBusy}
-                    maxLength={2000}
-                    multiline
-                    onChangeText={(value) => { setClaimStatement(value); setSubmitError(''); }}
-                    placeholder="Explain your connection to this COID."
-                    style={[styles.input, styles.multiline]}
-                    textAlignVertical="top"
-                    value={claimStatement}
-                  />
-                  <Text style={styles.help}>20-2,000 characters.</Text>
-                  <Text style={styles.label}>Evidence reference</Text>
-                  <TextInput
-                    accessibilityLabel="Evidence reference"
-                    editable={!isBusy}
-                    maxLength={500}
-                    onChangeText={(value) => { setClaimEvidence(value); setSubmitError(''); }}
-                    placeholder="Reference supporting evidence"
-                    style={styles.input}
-                    value={claimEvidence}
-                  />
-                  <Text style={styles.help}>5-500 characters; this is a reference, not an upload.</Text>
-                  <AppButton
-                    label={submitting ? 'Submitting...' : 'Submit claim'}
-                    onPress={submitClaimRequest}
-                    disabled={isBusy}
-                  />
-                </View>
-              )}
-            </>
-          )}
+    </View>;
+  }
 
-          {history.length > 0 && (
-            <View style={styles.history}>
-              <Text style={styles.label}>Request history</Text>
-              {history.map((item) => (
-                <View key={item.id ?? `${item.status}-${item.requestedCoid}-${item.submittedAt}`} style={styles.card}>
-                  <Text style={styles.value}>{mode === 'change' ? item.requestedCoid : item.coid}</Text>
-                  <Text style={styles.label}>Status: {item.status}</Text>
-                  <Text style={styles.help}>Submitted {formatTimestamp(item.submittedAt)}</Text>
-                  {item.processedAt && <Text style={styles.help}>Processed {formatTimestamp(item.processedAt)}</Text>}
-                  {!!item.reason && <Text style={styles.help}>Reason: {item.reason}</Text>}
-                  {!!item.statement && <Text style={styles.help}>{item.statement}</Text>}
-                  {!!item.decisionReason && <Text style={styles.help}>Decision: {item.decisionReason}</Text>}
-                </View>
-              ))}
-            </View>
-          )}
-        </>
-      )}
-    </View>
-  );
+  return <View style={styles.section}>
+    <Text style={styles.sectionTitle}>Claim a placeholder COID</Text>
+    {requestPhase === 'loading' ? <ActivityIndicator /> : requestPhase === 'error' ? <><Text style={styles.error}>{loadError}</Text><AppButton label="Retry status" onPress={refreshStatus} /></> : pendingClaim ? <Text style={styles.help}>Claim pending: {pendingClaim.coid}</Text> : <View style={styles.form}>
+      <Text style={styles.label}>Placeholder COID</Text><TextInput style={styles.input} placeholder="coid-to-claim" value={claimCoid} onChangeText={setClaimCoid} />
+      <Text style={styles.label}>Your connection</Text><TextInput style={[styles.input, styles.multiline]} placeholder="Explain your connection to this COID." multiline value={claimStatement} onChangeText={setClaimStatement} />
+      <Text style={styles.label}>Evidence reference</Text><TextInput style={styles.input} placeholder="Evidence URL or reference" value={claimEvidence} onChangeText={setClaimEvidence} />
+      {!!submitError && <Text style={styles.error}>{submitError}</Text>}
+      <AppButton label={submitting ? 'Submitting...' : 'Submit claim'} onPress={submitClaimRequest} disabled={isBusy} />
+    </View>}
+  </View>;
 }
 
 const styles = StyleSheet.create({
+  page: { flex: 1, backgroundColor: '#F4F8FB' },
+  header: { height: 35, backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#D0D2D4', justifyContent: 'center', paddingHorizontal: 9, marginBottom: 8 },
+  brand: { color: '#142334', fontSize: 15, fontWeight: '800' },
+  card: { marginHorizontal: 2, padding: 13, backgroundColor: '#fff', borderWidth: 1, borderColor: '#D0D1D8', borderRadius: 12, shadowColor: '#64748b', shadowOpacity: 0.1, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 2 },
+  link: { color: '#005A9C', fontSize: 13, lineHeight: 19, textDecorationLine: 'underline' },
+  pageTitle: { color: '#142334', fontSize: 22, lineHeight: 27, fontWeight: '700', marginTop: 10, marginBottom: 7 },
+  description: { color: '#142334', fontSize: 13, lineHeight: 19, marginBottom: 15 },
   section: { gap: 12, marginTop: 8 },
-  sectionTitle: { color: '#172b2b', fontSize: 20, fontWeight: '700' },
+  sectionTitle: { color: '#142334', fontSize: 20, fontWeight: '700' },
   form: { gap: 12 },
-  card: { backgroundColor: '#fff', borderRadius: 16, padding: 16, gap: 8 },
-  history: { gap: 12, marginTop: 8 },
-  label: { color: '#172b2b', fontSize: 15, fontWeight: '600' },
-  value: { color: '#172b2b', fontSize: 18, fontWeight: '700' },
-  input: { backgroundColor: '#fff', borderWidth: 1, borderColor: '#cbdad6', borderRadius: 14, padding: 16, color: '#172b2b', fontSize: 16 },
-  multiline: { minHeight: 100 },
-  help: { color: '#5a6e6b', fontSize: 14, lineHeight: 20 },
-  notice: { color: '#146c73', lineHeight: 22 },
-  error: { color: '#a22', lineHeight: 22 },
+  label: { color: '#142334', fontSize: 14, fontWeight: '700' },
+  value: { color: '#142334', fontSize: 15, fontWeight: '700' },
+  input: { minHeight: 44, borderWidth: 1, borderColor: '#8395aa', borderRadius: 8, paddingHorizontal: 10, color: '#142334', backgroundColor: '#fff', fontSize: 13 },
+  multiline: { height: 96, paddingTop: 10, textAlignVertical: 'top' },
+  help: { color: '#52647a', fontSize: 12, lineHeight: 16 },
+  submit: { width: 124, height: 44, backgroundColor: '#0866D9', borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
+  submitText: { color: '#fff', fontWeight: '700', fontSize: 13 },
+  disabled: { opacity: 0.65 },
+  error: { color: '#a12626', fontSize: 13, lineHeight: 19 },
+  footer: { alignItems: 'center', marginTop: 26, paddingHorizontal: 8, gap: 7 },
+  footerRow: { flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap', columnGap: 15, rowGap: 5 },
+  footerLink: { color: '#005A9C', fontSize: 12, lineHeight: 18, textDecorationLine: 'underline' },
+  copyright: { color: '#475569', fontSize: 12, lineHeight: 18 },
 });

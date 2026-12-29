@@ -1,25 +1,35 @@
 import { useHeaderHeight } from 'expo-router/react-navigation';
 import { PasswordInput } from '@/components/PasswordInput';
 import { useEffect, useRef, useState } from 'react';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { ActivityIndicator, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSelector } from 'react-redux';
 
 import { AppButton } from '@/components/AppButton';
-import { createAdminProvider, findProviderBySlug } from '@/services/api/admin-providers';
+import { createAdminProvider, findProviderBySlug, getAdminProvider, updateAdminProvider } from '@/services/api/admin-providers';
 import { getAdminGeneration } from '@/services/auth/admin-session';
 import { markCoidQueuesChanged } from '@/services/admin/coid-refresh';
+import { AppLayout, Card, PrimaryButton } from '@/components/AppLayout';
 
-const emptyDraft = { slug: '', displayName: '', urlTemplate: '', inputKind: 'handle', moderationStatus: 'pending', sample: '', reason: '', currentPassword: '' };
+const emptyDraft = { slug: '', displayName: '', urlTemplate: 'https://example.com/{handle}', inputKind: 'handle', moderationStatus: 'pending', sample: 'sample-user', reason: '', currentPassword: '' };
 const kinds = [['handle', 'Username or handle'], ['url', 'Complete website URL']];
 const statuses = ['pending', 'active', 'disabled', 'rejected'];
 
 function Choices({ label, choices, selected, onChange, disabled }) {
-  return <View style={styles.group}><Text style={styles.label}>{label}</Text><View style={styles.choices}>{choices.map(([key, title]) => <Pressable key={key} accessibilityRole="radio" accessibilityState={{ checked: selected === key, disabled }} disabled={disabled} onPress={() => onChange(key)} style={[styles.choice, selected === key && styles.selected]}><Text style={styles.value}>{title}</Text></Pressable>)}</View></View>;
+  const [open,setOpen]=useState(false);
+  return <View style={styles.group}>
+    <Text style={styles.label}>{label}</Text>
+    <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} disabled={disabled} onPress={()=>setOpen(!open)} style={[styles.input,styles.dropdown]}>
+      <Text numberOfLines={1} style={styles.dropdownValue}>{choices.find(x=>x[0]===selected)?.[1]}</Text><Text style={styles.chevron}>{open?'⌃':'⌄'}</Text>
+    </Pressable>
+    {open&&<View style={styles.choices}>{choices.map(([key,title])=><Pressable accessibilityRole="radio" accessibilityState={{selected:key===selected}} key={key} onPress={()=>{onChange(key);setOpen(false)}} style={[styles.choice,selected===key&&styles.selected]}><Text style={selected===key?styles.selectedText:styles.value}>{title}</Text><Text style={selected===key?styles.selectedText:styles.check}>{selected===key?'✓':''}</Text></Pressable>)}</View>}
+  </View>;
 }
 
 export default function NewProviderScreen() {
+  const params=useLocalSearchParams();
+  const providerId=typeof params.providerId==='string'&&/^[1-9]\d*$/.test(params.providerId)?Number(params.providerId):0;
   const headerHeight = useHeaderHeight();
   const session = useSelector((state) => state.adminSession);
   const generation = getAdminGeneration();
@@ -36,9 +46,9 @@ export default function NewProviderScreen() {
   useEffect(() => {
     let current = true;
     active.current = true; pending.current = null;
-    Promise.resolve().then(() => { if (current) { setDraft({ owner, ...emptyDraft }); setPhase('editing'); setError(''); setSlugError(''); setFound(null); } });
+    Promise.resolve().then(async () => { if (!current) return; setDraft({ owner, ...emptyDraft }); setPhase(providerId?'loading':'editing'); setError(''); setSlugError(''); setFound(null); if(providerId){try{const p=await getAdminProvider(providerId);if(current){setDraft({owner,slug:p.slug,displayName:p.displayName,urlTemplate:p.urlTemplate,inputKind:p.inputKind,moderationStatus:p.moderationStatus,sample:p.inputKind==='url'?'https://example.com/sample':'sample-user',reason:'',currentPassword:''});setPhase('editing')}}catch{if(current){setError('Could not load provider details.');setPhase('editing')}}} });
     return () => { current = false; active.current = false; };
-  }, [owner]);
+  }, [owner,providerId]);
 
   const current = owner && draft.owner === owner;
   function change(key, value) { setDraft((previous) => ({ ...previous, [key]: value })); setError(''); if (key === 'slug') setSlugError(''); }
@@ -61,7 +71,8 @@ export default function NewProviderScreen() {
     const lock = {}; pending.current = lock;
     setPhase('submitting'); setError(''); setSlugError('');
     try {
-      const provider = await createAdminProvider({ slug, displayName, urlTemplate, inputKind: draft.inputKind, moderationStatus: draft.moderationStatus, sample, reason, currentPassword: draft.currentPassword });
+      const payload={ slug, displayName, urlTemplate, inputKind: draft.inputKind, moderationStatus: draft.moderationStatus, sample, reason, currentPassword: draft.currentPassword };
+      const provider = providerId ? await updateAdminProvider(providerId,payload) : await createAdminProvider(payload);
       if (generation !== getAdminGeneration()) return;
       markCoidQueuesChanged();
       if (!active.current) return;
@@ -101,30 +112,30 @@ export default function NewProviderScreen() {
   if (!eligible) return <SafeAreaView style={styles.safe} edges={['bottom']}><View style={styles.content}><Text accessibilityRole="alert" style={styles.error}>Administrator access is required to create providers.</Text><AppButton label="Back to providers" onPress={backToList} /></View></SafeAreaView>;
   if (!current) return <SafeAreaView style={styles.safe} />;
   const editing = phase === 'editing' || phase === 'submitting';
-  return <SafeAreaView style={styles.safe} edges={['bottom']}><KeyboardAvoidingView style={styles.flex} behavior="padding" keyboardVerticalOffset={headerHeight}>
+  return <SafeAreaView style={styles.safe} edges={['bottom']}><AppLayout header="none" scrollable><Card style={styles.card}><Text style={styles.link} onPress={backToList}>← Providers</Text><KeyboardAvoidingView style={styles.flex} behavior="padding" keyboardVerticalOffset={headerHeight}>
     <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-      <Text style={styles.title}>Add provider</Text>
+      <Text style={styles.title}>{providerId?'Provider details':'Create provider'}</Text>
       {editing && <>
         <Text style={styles.label}>Provider key</Text><TextInput placeholderTextColor="#5a6e6b" placeholder="e.g. example-platform" accessibilityLabel="Provider key" autoCapitalize="none" autoCorrect={false} value={draft.slug} onChangeText={(value) => change('slug', value)} editable={phase === 'editing'} style={styles.input} />{!!slugError && <Text accessibilityRole="alert" style={styles.error}>{slugError}</Text>}
         <Text style={styles.label}>Display name</Text><TextInput placeholderTextColor="#5a6e6b" placeholder="e.g. Example Platform" accessibilityLabel="Display name" value={draft.displayName} onChangeText={(value) => change('displayName', value)} editable={phase === 'editing'} style={styles.input} />
+        <Text style={styles.label}>HTTPS URL template</Text><TextInput accessibilityLabel="HTTPS URL template" autoCapitalize="none" value={draft.urlTemplate} onChangeText={(value)=>change('urlTemplate',value)} editable={phase==='editing'} style={styles.input}/><Text style={styles.help}>Handle templates contain {'{handle}'} exactly once. Complete-address providers use exactly {'{handle}'}.</Text>
         <Choices label="Input type" choices={kinds} selected={draft.inputKind} onChange={(value) => change('inputKind', value)} disabled={phase !== 'editing'} />
-        <Text style={styles.label}>URL template</Text><Text style={styles.help}>{draft.inputKind === 'handle' ? 'Example: https://example.com/{handle}' : 'Use exactly {handle} for a complete website URL.'}</Text><TextInput placeholderTextColor="#5a6e6b" placeholder={draft.inputKind === 'handle' ? 'https://example.com/{handle}' : '{handle}'} accessibilityLabel="URL template" autoCapitalize="none" autoCorrect={false} value={draft.urlTemplate} onChangeText={(value) => change('urlTemplate', value)} editable={phase === 'editing'} style={styles.input} />
-        <Text style={styles.label}>Sample input</Text><Text style={styles.help}>{draft.inputKind === 'handle' ? 'Enter a safe example username. Some providers may require a specific format.' : 'Enter a complete HTTPS example URL.'}</Text><TextInput placeholderTextColor="#5a6e6b" placeholder={draft.inputKind === 'handle' ? 'e.g. exampleuser' : 'https://example.com'} accessibilityLabel="Sample input" autoCapitalize="none" autoCorrect={false} value={draft.sample} onChangeText={(value) => change('sample', value)} editable={phase === 'editing'} style={styles.input} />
-        <Choices label="Initial moderation status" choices={statuses.map((status) => [status, status])} selected={draft.moderationStatus} onChange={(value) => change('moderationStatus', value)} disabled={phase !== 'editing'} />
+        <Choices label="Moderation status" choices={statuses.map((status) => [status, status[0].toUpperCase()+status.slice(1)])} selected={draft.moderationStatus} onChange={(value) => change('moderationStatus', value)} disabled={phase !== 'editing'} />
+        <Text style={styles.label}>Safe sample input</Text><TextInput placeholder="sample-user" value={draft.sample} onChangeText={v=>change('sample',v)} editable={phase==='editing'} style={styles.input}/><Text style={styles.help}>For complete-address providers, enter a full HTTPS sample URL.</Text>
         <Text style={styles.label}>Administrative reason</Text><TextInput placeholderTextColor="#5a6e6b" placeholder="Explain why you are adding this provider" accessibilityLabel="Administrative reason" multiline value={draft.reason} onChangeText={(value) => change('reason', value)} editable={phase === 'editing'} style={[styles.input, styles.reason]} />
-        <Text style={styles.label}>Administrator password</Text><PasswordInput placeholderTextColor="#5a6e6b" placeholder="Enter your administrator password" accessibilityLabel="Administrator password" autoCapitalize="none" autoCorrect={false} value={draft.currentPassword} onChangeText={(value) => change('currentPassword', value)} editable={phase === 'editing'} style={styles.input} />
+        <Text style={styles.label}>Confirm administrator password</Text><PasswordInput accessibilityLabel="Confirm administrator password" autoCapitalize="none" value={draft.currentPassword} onChangeText={(value) => change('currentPassword', value)} editable={phase === 'editing'} style={styles.input} />
       </>}
       {!!error && <Text accessibilityRole="alert" style={styles.error}>{error}</Text>}
       {(phase === 'submitting' || phase === 'checking') && <ActivityIndicator accessibilityLabel={phase === 'submitting' ? 'Creating provider' : 'Checking providers'} color="#146c73" size="large" />}
-      {phase === 'editing' && <><AppButton label="Create provider" onPress={submit} /><AppButton label="Cancel" secondary onPress={backToList} /></>}
+      {phase === 'editing' && <PrimaryButton label="Save provider" onPress={submit} style={{alignSelf:'flex-start'}} />}
       {phase === 'unknown' && <><AppButton label="Check all providers" onPress={checkProviders} /><AppButton label="Back to providers" secondary onPress={backToList} /></>}
       {phase === 'checked' && <>{found ? <><Text style={styles.notice}>A provider with this key exists: {found.displayName} ({found.moderationStatus}).</Text><AppButton label="Open provider" onPress={() => openProvider(found)} /></> : <><Text style={styles.help}>No matching key was found in the read. This does not prove creation failed; the list may have changed while it was checked.</Text><AppButton label="Edit draft" onPress={() => setPhase('editing')} /></>}<AppButton label="Back to providers" secondary onPress={backToList} /></>}
     </ScrollView>
-  </KeyboardAvoidingView></SafeAreaView>;
+  </KeyboardAvoidingView></Card></AppLayout></SafeAreaView>;
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#f6f8f7' }, flex: { flex: 1 }, content: { flexGrow: 1, padding: 24, gap: 12, maxWidth: 650, width: '100%', alignSelf: 'center' }, title: { color: '#172b2b', fontSize: 27, fontWeight: '700' },
-  label: { color: '#172b2b', fontSize: 15, fontWeight: '600', marginTop: 8 }, value: { color: '#172b2b', fontSize: 16, lineHeight: 23 }, help: { color: '#5a6e6b', fontSize: 14, lineHeight: 21 }, error: { color: '#a22', lineHeight: 22 }, notice: { color: '#146c73', lineHeight: 22 },
-  input: { backgroundColor: '#fff', borderWidth: 1, borderColor: '#cbdad6', borderRadius: 14, padding: 16, color: '#172b2b', fontSize: 16 }, reason: { minHeight: 100, textAlignVertical: 'top' }, group: { gap: 8 }, choices: { gap: 8 }, choice: { minHeight: 48, justifyContent: 'center', backgroundColor: '#fff', borderWidth: 1, borderColor: '#cbdad6', borderRadius: 12, padding: 12 }, selected: { borderColor: '#146c73', borderWidth: 2 },
+  safe: { flex: 1, backgroundColor: '#F4F8FB' }, flex: { flex: 1 }, card:{marginHorizontal:4,marginTop:8},content: { flexGrow: 1, paddingTop:12, gap: 8 }, title: { color: '#142334', fontSize: 22, fontWeight: '700' },link:{fontSize:13,color:'#005A9C',textDecorationLine:'underline'},
+  label: { color: '#142334', fontSize: 14, fontWeight: '700', marginTop: 8 }, value: { color: '#142334', fontSize: 14 }, help: { color: '#52647A', fontSize: 12, lineHeight: 16 }, error: { color: '#a22', lineHeight: 22 }, notice: { color: '#146c73', lineHeight: 22 },
+  input: { height:44,backgroundColor: '#fff', borderWidth: 1, borderColor: '#8395AA', borderRadius: 8, paddingHorizontal: 10, color: '#142334', fontSize: 14 }, dropdown:{width:'100%',flexDirection:'row',alignItems:'center',justifyContent:'space-between'},dropdownValue:{flex:1,color:'#142334',fontSize:14},chevron:{width:24,textAlign:'right',fontSize:16,color:'#52647A'},reason: { minHeight: 98, textAlignVertical: 'top' }, group: { gap: 5,marginTop:4 }, choices: { width:'100%',marginTop:2,backgroundColor:'#fff',borderWidth:1,borderColor:'#D0D1D8',borderRadius:8,elevation:3,overflow:'hidden' }, choice: { minHeight:40,flexDirection:'row',justifyContent:'space-between',alignItems:'center',paddingHorizontal:12 }, selected: { backgroundColor:'#E8F0FE' },selectedText:{color:'#0866D9',fontWeight:'700'},check:{width:20,textAlign:'right',color:'#142334'},
 });

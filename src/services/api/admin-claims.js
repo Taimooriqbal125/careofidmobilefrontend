@@ -6,15 +6,26 @@ function validClaim(item) {
     && typeof item.email === 'string' && typeof item.status === 'string';
 }
 
-export async function getPendingClaims() {
-  const response = await adminRequest({ method: 'get', url: '/claims', params: { status: 'pending' } });
+async function getClaims(status) {
+  const response = await adminRequest({ method: 'get', url: '/claims', params: { status } });
   const data = response.data?.data;
   if (response.data?.success !== true || !Array.isArray(data?.claims)
-    || !data.claims.every((item) => validClaim(item) && item.status === 'pending')
+    || !data.claims.every((item) => validClaim(item) && item.status === status)
     || !Number.isInteger(data.count) || data.count !== data.claims.length) {
     throw new Error('Invalid claims response');
   }
   return data.claims;
+}
+
+export function getPendingClaims() {
+  return getClaims('pending');
+}
+
+export async function getClaimDecisionHistory() {
+  // The API caps each list, so fetch each final status separately.
+  const groups = await Promise.all(['approved', 'rejected', 'superseded'].map(getClaims));
+  return groups.flat().sort((a, b) =>
+    (b.processedAt || '').localeCompare(a.processedAt || '') || b.id - a.id);
 }
 
 export async function getClaimDetail(id) {

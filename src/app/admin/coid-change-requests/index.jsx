@@ -1,93 +1,16 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { router, useFocusEffect } from 'expo-router';
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSelector } from 'react-redux';
+import { AppLayout, Card, PrimaryButton } from '@/components/AppLayout';
+import { Field } from '@/components/AdminCoidFields';
+import { useAdminSignOut } from '@/hooks/useAdminSignOut';
+import { decideCoidChange, getPendingCoidChanges } from '@/services/api/admin-coid-changes';
+import { adminRequest, getAdminGeneration } from '@/services/auth/admin-session';
+import { markCoidQueuesChanged } from '@/services/admin/coid-refresh';
 
-import { AppButton } from '@/components/AppButton';
-import { getPendingCoidChanges } from '@/services/api/admin-coid-changes';
-import { getAdminGeneration } from '@/services/auth/admin-session';
-import { getCoidQueuesRevision, subscribeCoidQueues } from '@/services/admin/coid-refresh';
-
-export default function CoidChangeListScreen() {
-  const session = useSelector((state) => state.adminSession);
-  const generation = getAdminGeneration();
-  const owner = session.authenticated && session.admin ? `${generation}:${session.admin.id}:${session.admin.role}` : null;
-  const [result, setResult] = useState({ owner: null, rows: null, error: '', loading: false });
-  const active = useRef(false);
-  const sequence = useRef(0);
-  const pending = useRef(null);
-  const revision = useRef(getCoidQueuesRevision());
-
-  const load = useCallback(async () => {
-    if (!owner || pending.current?.owner === owner) return;
-    const id = ++sequence.current;
-    pending.current = { owner, id };
-    setResult((current) => ({ owner, rows: current.owner === owner ? current.rows : null, error: '', loading: true }));
-    try {
-      const rows = await getPendingCoidChanges();
-      if (active.current && id === sequence.current && generation === getAdminGeneration()) setResult({ owner, rows, error: '', loading: false });
-    } catch (error) {
-      if (active.current && id === sequence.current && generation === getAdminGeneration()) {
-        const forbidden = error.response?.status === 403;
-        setResult((current) => ({ owner, rows: !forbidden && current.owner === owner ? current.rows : null, error: forbidden ? 'You do not have access to review COID changes.' : 'Could not load COID change requests. Please try again.', loading: false }));
-      }
-    } finally {
-      if (pending.current?.id === id) pending.current = null;
-    }
-  }, [owner, generation]);
-
-  useEffect(() => {
-    let current = true;
-    active.current = true;
-    Promise.resolve().then(() => { if (current && owner) load(); });
-    return () => { current = false; active.current = false; sequence.current += 1; pending.current = null; };
-  }, [owner, load]);
-
-  useFocusEffect(useCallback(() => {
-    function refreshIfChanged() {
-      if (revision.current === getCoidQueuesRevision()) return;
-      revision.current = getCoidQueuesRevision();
-      sequence.current += 1;
-      pending.current = null;
-      Promise.resolve().then(() => { if (active.current) load(); });
-    }
-    refreshIfChanged();
-    return subscribeCoidQueues(refreshIfChanged);
-  }, [load]));
-
-  const visible = owner && result.owner === owner ? result : { rows: null, error: '', loading: true };
-  return (
-    <SafeAreaView style={styles.safe} edges={['bottom']}>
-      <FlatList
-        data={visible.rows || []}
-        keyExtractor={(item) => String(item.id)}
-        contentContainerStyle={styles.content}
-        refreshing={!!visible.rows && visible.loading}
-        onRefresh={load}
-        ListHeaderComponent={<><Text style={styles.title}>Pending COID changes</Text><Text style={styles.description}>Showing up to the 200 most recent pending requests. The dashboard total may be higher.</Text>{visible.loading && !visible.rows && <ActivityIndicator accessibilityLabel="Loading requests" color="#146c73" size="large" />}{!!visible.error && <View style={styles.errorBox}><Text accessibilityRole="alert" style={styles.error}>{visible.rows ? 'Could not refresh. Showing the last loaded requests.' : visible.error}</Text><AppButton label="Retry" onPress={load} disabled={visible.loading} /></View>}</>}
-        ListEmptyComponent={!visible.loading && !visible.error && visible.rows ? <Text style={styles.empty}>No pending COID changes.</Text> : null}
-        renderItem={({ item }) => (
-          <Pressable accessibilityRole="button" accessibilityLabel={`Request ${item.id}, ${item.currentCoid} to ${item.requestedCoid}, ${item.status}`} onPress={() => router.push({ pathname: '/admin/coid-change-requests/[id]', params: { id: String(item.id) } })} style={styles.card}>
-            <Text style={styles.coid}>{item.currentCoid} → {item.requestedCoid}</Text>
-            <Text style={styles.meta}>{item.name || item.email || `Request ${item.id}`}</Text>
-            <Text style={styles.meta}>Request #{item.id} · {item.status}</Text>
-          </Pressable>
-        )}
-      />
-    </SafeAreaView>
-  );
-}
-
-const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#f6f8f7' },
-  content: { flexGrow: 1, padding: 24, gap: 12, maxWidth: 650, width: '100%', alignSelf: 'center' },
-  title: { color: '#172b2b', fontSize: 27, fontWeight: '700' },
-  description: { color: '#5a6e6b', fontSize: 15, lineHeight: 22, marginVertical: 12 },
-  card: { backgroundColor: '#fff', borderRadius: 18, padding: 20, minHeight: 96, gap: 8 },
-  coid: { color: '#146c73', fontSize: 18, fontWeight: '700', lineHeight: 25 },
-  meta: { color: '#5a6e6b', fontSize: 14, lineHeight: 21 },
-  empty: { color: '#5a6e6b', fontSize: 16, marginTop: 16 },
-  errorBox: { gap: 12, marginBottom: 12 },
-  error: { color: '#a22', lineHeight: 22 },
-});
+const s=StyleSheet.create({safe:{flex:1,backgroundColor:'#F4F8FB'},card:{width:'auto',marginHorizontal:4,marginTop:8},top:{flexDirection:'row',justifyContent:'space-between',alignItems:'flex-start'},link:{fontSize:13,color:'#005A9C',textDecorationLine:'underline'},title:{fontSize:22,fontWeight:'700',color:'#142334',marginTop:14},section:{fontSize:17,fontWeight:'700',color:'#142334',marginTop:18,marginBottom:8},text:{fontSize:14,lineHeight:17,color:'#142334'},entry:{flexDirection:'row',marginTop:8},bullet:{width:18,fontSize:14,lineHeight:17},body:{flex:1},bold:{fontWeight:'700'},error:{fontSize:14,color:'#B91C1C',marginTop:8},actions:{flexDirection:'row',gap:8,marginTop:8},reject:{backgroundColor:'#B91C1C'}});
+function Decision({item,send,busy}){const [reason,setReason]=useState('');const [password,setPassword]=useState('');const [decision,setDecision]=useState('');const [error,setError]=useState('');async function submit(){const n=reason.trim().length;if(n<10||n>1000)return setError('Enter a reason between 10 and 1,000 characters.');if(!password)return setError('Enter your current administrator password.');setError('');setDecision('confirm '+decision);}return <View style={{marginTop:12}}><Text style={s.text}>{item.currentCoid} → {item.requestedCoid}</Text><Text style={s.text}>{item.name} · {item.email}</Text><Text style={s.text}>Submitted {item.submittedAt} UTC</Text><Text style={s.text}>{item.reason}</Text><Field label="Decision reason" multiline value={reason} onChangeText={setReason} editable={!busy}/><Field label="Confirm administrator password" secureTextEntry value={password} onChangeText={setPassword} editable={!busy}/>{error? <Text style={s.error}>{error}</Text>:null}<View style={s.actions}>{decision.startsWith('confirm')?<><Text style={s.text}>{decision.endsWith('approve')?'Confirm approval of this COID change?':'Confirm rejection of this COID change?'}</Text><PrimaryButton label="Confirm" disabled={busy} onPress={()=>send(item.id,decision.slice(8),reason.trim(),password)}/><Text style={s.link} onPress={()=>setDecision('')}>Cancel</Text></>:<><PrimaryButton label="Approve" disabled={busy} onPress={()=>setDecision('approve')}/><PrimaryButton label="Reject" style={s.reject} disabled={busy} onPress={()=>setDecision('reject')}/></>}</View></View>}
+function Screen({admin}){const generation=getAdminGeneration();const [pending,setPending]=useState(null);const [history,setHistory]=useState(null);const [error,setError]=useState('');const [busy,setBusy]=useState(false);const [notice,setNotice]=useState('');const lock=useRef(false);const {signOut,signingOut}=useAdminSignOut();const load=useCallback(async()=>{setError('');try{const [p,a,r]=await Promise.all([getPendingCoidChanges(),adminRequest({method:'get',url:'/coid-change-requests',params:{status:'approved'}}),adminRequest({method:'get',url:'/coid-change-requests',params:{status:'rejected'}})]);if(generation!==getAdminGeneration())return;setPending(p);const rows=[...(a.data?.data?.requests||[]),...(r.data?.data?.requests||[])].filter(x=>['approved','rejected'].includes(x.status)).sort((x,y)=>(y.processedAt||'').localeCompare(x.processedAt||''));setHistory(rows);}catch{setError('Could not load COID change requests. Please try again.');}},[generation]);useFocusEffect(useCallback(()=>{load();},[load]));async function send(id,d,reason,password){if(lock.current)return;lock.current=true;setBusy(true);try{await decideCoidChange(id,d,reason,password);setNotice('Decision saved.');await load();markCoidQueuesChanged();}catch(e){setNotice(e.response?.data?.error?.message||'Could not submit the decision. Please try again.');}finally{lock.current=false;setBusy(false);}}return <AppLayout header="none" scrollable><Card style={s.card}><Text style={s.link} onPress={()=>router.dismissTo('/admin')}>← Administrator dashboard</Text><Text style={s.title}>COID change requests</Text>{error?<Text style={s.error} onPress={load}>{error} Retry</Text>:null}{!pending&&!error?<ActivityIndicator color="#0866D9"/>:null}{pending?.length===0?<Text style={s.text}>No pending COID change requests.</Text>:pending?.map(x=><Decision key={x.id} item={x} send={send} busy={busy||signingOut}/>)}{notice?<Text style={s.text}>{notice}</Text>:null}<Text style={s.section}>Recent decisions</Text>{!history&&!error?<ActivityIndicator color="#0866D9"/>:null}{history?.map(x=><View key={x.id} style={s.entry}><Text style={s.bullet}>•</Text><View style={s.body}><Text style={[s.text,s.bold]}>{x.currentCoid} → {x.requestedCoid} · {x.status}</Text><Text style={s.text}>Submitted {x.submittedAt} UTC · decided {x.processedAt} UTC by {x.processedBy||'unknown'}</Text><Text style={s.text}>{x.decisionReason||''}</Text></View></View>)}</Card></AppLayout>}
+export default function CoidChangeListScreen(){const {authenticated,admin}=useSelector(x=>x.adminSession);return <SafeAreaView style={s.safe} edges={['bottom']}>{authenticated&&admin?<Screen admin={admin}/>:<Text style={s.error}>Administrator access required.</Text>}</SafeAreaView>}

@@ -7,7 +7,7 @@ import { customerRequest } from '@/services/api/customer-client';
 const MAX_PROFILE_IMAGE_BYTES = 2 * 1024 * 1024;
 export async function getCustomerProfile() {
   const response = await customerRequest({ method: 'get', url: `${apiPrefix()}/me/profile` });
-  const profile = response.data?.data?.profile;
+  const profile = response.data?.profile ?? response.data?.data?.profile;
   if (response.data?.success !== true || !profile || typeof profile !== 'object' || Array.isArray(profile)) {
     throw new Error('Invalid profile response');
   }

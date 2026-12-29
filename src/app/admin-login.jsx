@@ -1,12 +1,12 @@
-import { PasswordInput } from '@/components/PasswordInput';
 import { useEffect, useRef, useState } from 'react';
+import { RecoveryCodes } from '@/components/RecoveryCodes';
 import { Redirect, router, useNavigation } from 'expo-router';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSelector } from 'react-redux';
 
+import { AppLayout, Card, PrimaryButton } from '@/components/AppLayout';
 import { AdminSessionStatus } from '@/components/AdminSessionStatus';
-import { AppButton } from '@/components/AppButton';
 import {
   getAdminMfaEnrollment,
   loginAdmin,
@@ -187,86 +187,114 @@ export default function AdminLoginScreen() {
   if (authenticated && !flowStarted) return <Redirect href="/admin" />;
   if (step === 'recovery') {
     return (
-      <SafeAreaView style={styles.safe}>
-        <View style={styles.content}>
-          <Text style={styles.eyebrow}>CAREOFID / ADMIN</Text>
-          <Text style={styles.title}>Save your recovery codes</Text>
-          <Text style={styles.description}>These one-time codes are shown only now. Store them somewhere secure; they are not saved by this app.</Text>
-          <View style={styles.codeCard}>
-            {recoveryCodes.map((recoveryCode) => <Text selectable key={recoveryCode} style={styles.recoveryCode}>{recoveryCode}</Text>)}
-          </View>
-          <AppButton label="I've saved my codes" onPress={continueAfterRecovery} />
-        </View>
+      <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
+        <AppLayout header="none" scrollable>
+          <Card style={styles.authCard}>
+          <RecoveryCodes codes={recoveryCodes} onSaved={continueAfterRecovery} />
+          </Card>
+        </AppLayout>
       </SafeAreaView>
     );
   }
 
   return (
-    <SafeAreaView style={styles.safe}>
-      <KeyboardAvoidingView style={styles.safe} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-          <Pressable accessibilityRole="button" disabled={pending} onPress={() => router.replace('/role-select')} style={styles.back}>
-            <Text style={styles.link}>Back</Text>
-          </Pressable>
-          <Text style={styles.eyebrow}>CAREOFID / ADMIN</Text>
-          <Text style={styles.title}>Admin sign in</Text>
-          <Text style={styles.description}>Sign in with your administrator account and verify with multi-factor authentication.</Text>
-          {status === 'error' && <Text accessibilityRole="alert" style={styles.notice}>Your previous admin session could not be restored. Sign in again to continue.</Text>}
-
+    <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
+      <AppLayout header="none" scrollable>
+        <Card style={styles.authCard}>
           {step === 'credentials' && (
-            <View style={styles.form}>
+            <>
+              <Text style={styles.title}>Administrator sign in</Text>
+              {status === 'error' && <Text accessibilityRole="alert" style={styles.notice}>Your previous admin session could not be restored. Sign in again to continue.</Text>}
               <Text style={styles.label}>Email address</Text>
-              <TextInput placeholderTextColor="#5a6e6b" placeholder="admin@example.com" accessibilityLabel="Admin email address" autoCapitalize="none" autoCorrect={false} autoComplete="email" editable={!pending} keyboardType="email-address" onChangeText={(value) => { setEmail(value); setError(''); }} style={styles.input} value={email} />
-              <Text style={styles.label}>Password</Text>
-              <PasswordInput placeholderTextColor="#5a6e6b" placeholder="Enter your password" accessibilityLabel="Admin password" autoCapitalize="none" autoCorrect={false} autoComplete="current-password" editable={!pending} onChangeText={(value) => { setPassword(value); setError(''); }} onSubmitEditing={submitCredentials} style={styles.input} value={password} />
+              <TextInput
+                accessibilityLabel="Administrator email address"
+                autoCapitalize="none"
+                autoCorrect={false}
+                autoComplete="email"
+                editable={!pending}
+                keyboardType="email-address"
+                onChangeText={(value) => { setEmail(value); setError(''); }}
+                style={styles.input}
+                value={email}
+              />
+              <Text style={[styles.label, styles.passwordLabel]}>Password</Text>
+              <TextInput
+                accessibilityLabel="Administrator password"
+                autoCapitalize="none"
+                autoCorrect={false}
+                autoComplete="current-password"
+                editable={!pending}
+                onChangeText={(value) => { setPassword(value); setError(''); }}
+                onSubmitEditing={submitCredentials}
+                secureTextEntry
+                style={styles.input}
+                value={password}
+              />
               {!!error && <Text accessibilityRole="alert" style={styles.error}>{error}</Text>}
-              <AppButton label={pending ? 'Signing in...' : 'Continue'} disabled={pending} onPress={submitCredentials} />
-            </View>
+              <PrimaryButton
+                label={pending ? 'Signing in...' : 'Sign in'}
+                disabled={pending}
+                onPress={submitCredentials}
+                style={styles.signInButton}
+              />
+              <Pressable accessibilityRole="link" style={styles.recoveryLinkWrap}>
+                <Text style={styles.recoveryLink}>Forgot administrator password?</Text>
+              </Pressable>
+            </>
           )}
 
           {step === 'enrollment' && (
             <View style={styles.form}>
-              <Text style={styles.label}>Set up your authenticator</Text>
+              <Text style={styles.title}>Set up your authenticator</Text>
               <Text style={styles.description}>Add this key manually in an authenticator app configured for 6-digit codes.</Text>
+              <Text style={styles.label}>Setup key</Text>
               <Text selectable style={styles.secret}>{secret}</Text>
-              <Text style={styles.label}>Authenticator code</Text>
+              <Text style={[styles.label, styles.codeLabel]}>Authenticator code</Text>
               <TextInput placeholderTextColor="#5a6e6b" placeholder="Enter 6-digit code" accessibilityLabel="Authenticator code" autoCapitalize="none" autoCorrect={false} editable={!pending} keyboardType="number-pad" maxLength={6} onChangeText={(value) => { setCode(value.replace(/\D/g, '')); setError(''); }} style={styles.input} value={code} />
               {!!error && <Text accessibilityRole="alert" style={styles.error}>{error}</Text>}
-              <AppButton label={pending ? 'Verifying...' : 'Verify and enable MFA'} disabled={pending} onPress={submitCode} />
-              <AppButton label="Start over" secondary disabled={pending} onPress={() => startOver()} />
+              <PrimaryButton label={pending ? 'Verifying...' : 'Verify and enable MFA'} disabled={pending} onPress={submitCode} style={styles.flowButton} />
+              <Pressable accessibilityRole="link" disabled={pending} onPress={() => startOver()} style={styles.recoveryLinkWrap}>
+                <Text style={styles.recoveryLink}>Start over</Text>
+              </Pressable>
             </View>
           )}
 
           {step === 'challenge' && (
             <View style={styles.form}>
-              <Text style={styles.label}>Multi-factor authentication</Text>
+              <Text style={styles.title}>Multi-factor authentication</Text>
               <Text style={styles.description}>Enter a 6-digit authenticator code or an 8-character recovery code.</Text>
+              <Text style={styles.label}>Authenticator or recovery code</Text>
               <TextInput placeholderTextColor="#5a6e6b" placeholder="Enter authenticator or recovery code" accessibilityLabel="Authenticator or recovery code" autoCapitalize="characters" autoCorrect={false} editable={!pending} maxLength={8} onChangeText={(value) => { setCode(value.replace(/\s/g, '')); setError(''); }} style={styles.input} value={code} />
               {!!error && <Text accessibilityRole="alert" style={styles.error}>{error}</Text>}
-              <AppButton label={pending ? 'Verifying...' : 'Verify and sign in'} disabled={pending} onPress={submitCode} />
-              <AppButton label="Start over" secondary disabled={pending} onPress={() => startOver()} />
+              <PrimaryButton label={pending ? 'Verifying...' : 'Verify and sign in'} disabled={pending} onPress={submitCode} style={styles.flowButton} />
+              <Pressable accessibilityRole="link" disabled={pending} onPress={() => startOver()} style={styles.recoveryLinkWrap}>
+                <Text style={styles.recoveryLink}>Start over</Text>
+              </Pressable>
             </View>
           )}
-        </ScrollView>
-      </KeyboardAvoidingView>
+        </Card>
+      </AppLayout>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#f6f8f7' },
-  content: { flexGrow: 1, padding: 24, maxWidth: 650, width: '100%', alignSelf: 'center', justifyContent: 'center' },
-  back: { alignSelf: 'flex-start', paddingVertical: 12, marginBottom: 24 },
-  link: { color: '#146c73', fontSize: 16, fontWeight: '600' },
-  eyebrow: { color: '#146c73', fontSize: 12, fontWeight: '700', letterSpacing: 1 },
-  title: { color: '#172b2b', fontSize: 34, fontWeight: '700', marginTop: 12 },
-  description: { color: '#5a6e6b', fontSize: 16, lineHeight: 24, marginTop: 12 },
-  form: { gap: 12, marginTop: 28 },
-  label: { color: '#172b2b', fontSize: 15, fontWeight: '600' },
-  input: { backgroundColor: '#fff', borderWidth: 1, borderColor: '#cbdad6', borderRadius: 14, padding: 16, color: '#172b2b', fontSize: 16 },
-  error: { color: '#a22', lineHeight: 20 },
-  notice: { color: '#7c5b00', backgroundColor: '#fff6d8', borderRadius: 12, padding: 12, lineHeight: 20, marginTop: 16 },
-  secret: { color: '#172b2b', backgroundColor: '#fff', borderRadius: 14, padding: 18, fontSize: 18, fontWeight: '700', letterSpacing: 2 },
-  codeCard: { backgroundColor: '#fff', borderRadius: 16, padding: 20, gap: 10, marginVertical: 24 },
-  recoveryCode: { color: '#172b2b', fontSize: 18, fontWeight: '700', letterSpacing: 2, textAlign: 'center' },
+  safe: { flex: 1, backgroundColor: '#F4F8FB' },
+  authCard: { width: 'auto', marginHorizontal: 4, marginTop: 8, padding: 13 },
+  title: { color: '#142334', fontSize: 22, lineHeight: 27, fontWeight: '700', marginBottom: 12, includeFontPadding: false },
+  description: { color: '#142334', fontSize: 14, lineHeight: 19, marginBottom: 8 },
+  label: { color: '#142334', fontSize: 14, lineHeight: 18, fontWeight: '700', marginBottom: 5, includeFontPadding: false },
+  passwordLabel: { marginTop: 14 },
+  input: { width: '100%', height: 44, borderWidth: 1, borderColor: '#8395AA', borderRadius: 8, paddingHorizontal: 10, paddingVertical: 0, color: '#142334', backgroundColor: '#E8F0FE', fontSize: 14 },
+  signInButton: { alignSelf: 'flex-start', minWidth: 69, marginTop: 14 },
+  recoveryLinkWrap: { alignSelf: 'flex-start', marginTop: 10 },
+  recoveryLink: { color: '#005A9C', fontSize: 13, lineHeight: 18, textDecorationLine: 'underline' },
+  error: { color: '#A12626', lineHeight: 19, marginTop: 10 },
+  notice: { color: '#7c5b00', backgroundColor: '#fff6d8', borderRadius: 8, padding: 10, lineHeight: 18, marginBottom: 12 },
+  form: { gap: 8 },
+  codeLabel: { marginTop: 6 },
+  flowButton: { alignSelf: 'flex-start', marginTop: 8 },
+  secret: { color: '#142334', backgroundColor: '#E8F0FE', borderWidth: 1, borderColor: '#8395AA', borderRadius: 8, padding: 10, fontSize: 14, lineHeight: 20 },
+  codeCard: { backgroundColor: '#E8F0FE', borderWidth: 1, borderColor: '#8395AA', borderRadius: 8, padding: 12, gap: 10, marginVertical: 14 },
+  recoveryCode: { color: '#142334', fontSize: 18, fontWeight: '700', letterSpacing: 2, textAlign: 'center' },
 });

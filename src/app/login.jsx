@@ -1,11 +1,9 @@
-import { PasswordInput } from '@/components/PasswordInput';
 import { useEffect, useRef, useState } from 'react';
 import { Link, Redirect, router, useNavigation } from 'expo-router';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useDispatch, useSelector } from 'react-redux';
 
-import { AppButton } from '@/components/AppButton';
 import { loginCustomer } from '@/services/api/customer-auth';
 import { beginCustomerLogin, cancelCustomerLogin, completeCustomerLogin } from '@/services/auth/customer-session';
 import { CustomerSessionStatus } from '@/components/CustomerSessionStatus';
@@ -55,7 +53,7 @@ export default function LoginScreen() {
       setPassword('');
       signedIn = true;
       loginVersion.current = null;
-      router.replace('/user');
+      router.replace('/user/dashboard');
     } catch (failure) {
       if (!active.current) return;
       if (stage === 'login' && (failure.response?.status === 401 || failure.response?.status === 422)) {
@@ -74,30 +72,29 @@ export default function LoginScreen() {
   function goBack() {
     active.current = false;
     if (router.canGoBack()) router.back();
-    else router.replace('/role-select');
+    else router.replace('/');
   }
 
   if (status === 'restoring' || status === 'error') return <CustomerSessionStatus status={status} />;
-  if (status === 'authenticated') return <Redirect href="/user" />;
+  if (status === 'authenticated') return <Redirect href="/user/dashboard" />;
 
   return (
     <SafeAreaView style={styles.safe}>
       <KeyboardAvoidingView style={styles.safe} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-          <Pressable accessibilityRole="button" disabled={pending} onPress={goBack} style={styles.back}><Text style={styles.link}>Back</Text></Pressable>
-          <Text style={styles.eyebrow}>CAREOFID</Text>
-          <Text style={styles.title}>Customer login</Text>
-          <Text style={styles.description}>Sign in to continue.</Text>
-          {passwordChanged && <Text accessibilityLiveRegion="polite" style={styles.description}>Your password was changed. Sign in with your new password.</Text>}
-          <View style={styles.form}>
+        <ScrollView keyboardShouldPersistTaps="handled">
+          <View style={styles.header}><Text style={styles.brand}>CareOfID</Text></View>
+          <View style={styles.card}>
+            <Pressable accessibilityRole="link" disabled={pending} onPress={goBack}><Text style={styles.link}>Home</Text></Pressable>
+            <Text style={styles.title}>Sign in</Text>
+            {passwordChanged && <Text style={styles.notice}>Your password was changed. Sign in with your new password.</Text>}
             <Text style={styles.label}>Email address</Text>
-            <TextInput placeholderTextColor="#5a6e6b" placeholder="you@example.com" accessibilityLabel="Email address" autoCapitalize="none" autoCorrect={false} autoComplete="email" editable={!pending} keyboardType="email-address" onChangeText={(value) => { setEmail(value); setError(''); }} style={styles.input} value={email} />
+            <TextInput accessibilityLabel="Email address" autoCapitalize="none" autoCorrect={false} autoComplete="email" placeholder="you@example.com" placeholderTextColor="#7A8797" editable={!pending} keyboardType="email-address" onChangeText={(value) => { setEmail(value); setError(''); }} style={styles.input} value={email} />
             <Text style={styles.label}>Password</Text>
-            <PasswordInput placeholderTextColor="#5a6e6b" placeholder="Enter your password" accessibilityLabel="Password" autoCapitalize="none" autoCorrect={false} autoComplete="current-password" editable={!pending} onChangeText={(value) => { setPassword(value); setError(''); }} onSubmitEditing={submit} style={styles.input} value={password} />
+            <TextInput accessibilityLabel="Password" autoCapitalize="none" autoCorrect={false} autoComplete="current-password" placeholder="Enter your password" placeholderTextColor="#7A8797" secureTextEntry editable={!pending} onChangeText={(value) => { setPassword(value); setError(''); }} onSubmitEditing={submit} style={styles.input} value={password} />
             {!!error && <Text accessibilityRole="alert" style={styles.error}>{error}</Text>}
-            <AppButton label={pending ? 'Signing in...' : 'Sign in'} onPress={submit} disabled={pending} />
-            {!pending && <Link href="/forgot-password" style={styles.link}>Forgot password?</Link>}
-            {!pending && <Link href="/signup" style={styles.link}>Create account</Link>}
+            <Pressable accessibilityRole="button" disabled={pending} onPress={submit} style={styles.button}><Text style={styles.buttonText}>{pending ? 'Signing in...' : 'Sign in'}</Text></Pressable>
+            {!pending && <Link href="/forgot-password" style={styles.formLink}>Forgot your password?</Link>}
+            {!pending && <Link href="/signup" style={styles.formLink}>Create an account</Link>}
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -106,15 +103,17 @@ export default function LoginScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#f6f8f7' },
-  content: { flexGrow: 1, padding: 24, maxWidth: 650, width: '100%', alignSelf: 'center', justifyContent: 'center' },
-  back: { alignSelf: 'flex-start', paddingVertical: 12, marginBottom: 24 },
-  link: { color: '#146c73', fontSize: 16, fontWeight: '600' },
-  eyebrow: { color: '#146c73', fontSize: 12, fontWeight: '700', letterSpacing: 1 },
-  title: { color: '#172b2b', fontSize: 34, fontWeight: '700', marginTop: 12 },
-  description: { color: '#5a6e6b', fontSize: 16, lineHeight: 24, marginTop: 12 },
-  form: { gap: 12, marginTop: 28 },
-  label: { color: '#172b2b', fontSize: 15, fontWeight: '600' },
-  input: { backgroundColor: '#fff', borderWidth: 1, borderColor: '#cbdad6', borderRadius: 14, padding: 16, color: '#172b2b', fontSize: 16 },
-  error: { color: '#a22', lineHeight: 20 },
+  safe: { flex: 1, backgroundColor: '#f1f5f9' },
+  header: { height: 40, justifyContent: 'center', paddingHorizontal: 12, backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#c4d2e2' },
+  brand: { color: '#09203d', fontSize: 16, fontWeight: '900' },
+  card: { margin: 6, marginTop: 9, padding: 13, backgroundColor: '#fff', borderWidth: 1, borderColor: '#c4d2e2', borderRadius: 11, gap: 0 },
+  link: { color: '#0057bd', textDecorationLine: 'underline', fontSize: 13 },
+  title: { color: '#09203d', fontSize: 22, fontWeight: '700', marginTop: 12, marginBottom: 12 },
+  label: { color: '#09203d', fontSize: 13, fontWeight: '700', marginBottom: 5 },
+  input: { height: 44, borderWidth: 1, borderColor: '#8395aa', borderRadius: 7, paddingHorizontal: 9, color: '#09203d', backgroundColor: '#fff', marginBottom: 14, fontSize: 13 },
+  button: { backgroundColor: '#075cdb', borderRadius: 7, paddingHorizontal: 12, height: 44, justifyContent: 'center', alignSelf: 'flex-start', marginBottom: 10 },
+  buttonText: { color: '#fff', fontSize: 13, fontWeight: '700' },
+  formLink: { color: '#0057bd', textDecorationLine: 'underline', fontSize: 13, marginBottom: 10, alignSelf: 'flex-start' },
+  notice: { color: '#09203d', marginBottom: 10 },
+  error: { color: '#a22', marginBottom: 10 },
 });

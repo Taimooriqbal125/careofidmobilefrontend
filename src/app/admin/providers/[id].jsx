@@ -20,6 +20,7 @@ function Row({ label, value }) {
 export default function ProviderDetailScreen() {
   const params = useLocalSearchParams();
   const rawId = typeof params.id === 'string' ? params.id : '';
+  useEffect(() => { if (/^[1-9]\d*$/.test(rawId)) router.replace({pathname:'/admin/providers/new',params:{providerId:rawId}}); }, [rawId]);
   const parsed = /^[1-9]\d*$/.test(rawId) ? Number(rawId) : 0;
   const id = Number.isSafeInteger(parsed) ? parsed : 0;
   const session = useSelector((state) => state.adminSession);

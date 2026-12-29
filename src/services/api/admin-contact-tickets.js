@@ -6,6 +6,14 @@ export function ticketStatusLabel(status) {
   return ({ new: 'New', open: 'Open', in_progress: 'In progress', resolved: 'Resolved', spam: 'Spam' })[status] || 'Unavailable';
 }
 
+export async function searchContactTickets(status = 'all', query = '') {
+  const response = await adminRequest({ method: 'get', url: '/contact-tickets', params: { status, q: query.trim() || undefined } });
+  const data = response.data?.data;
+  if (response.data?.success !== true || !Array.isArray(data?.tickets)
+    || !data.tickets.every(validTicket) || data.count !== data.tickets.length) throw new Error('Invalid ticket list response');
+  return data.tickets;
+}
+
 function validTicket(ticket) {
   return Number.isSafeInteger(ticket?.id) && ticket.id > 0
     && ['referenceCode', 'name', 'email', 'subject', 'message'].every((key) => typeof ticket[key] === 'string')
